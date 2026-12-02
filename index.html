@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Voices Rising</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&display=swap">
+<style>
+/* Layout: one narrow column of text on the left of each room; a single sculpture of threads
+   fills the rest and re-forms from room to room. Indigo resist-dyed cloth sets the palette. */
+:root{
+  --ground:#080a26;        /* indigo vat, deepest dip */
+  --indigo:#1c2686;        /* indigo, second dip */
+  --resist:#eef0ff;        /* undyed cotton where the starch resisted */
+  --resist-dim:#b9bee6;    /* the same cloth after washing */
+  --camwood:#ff7a4d;       /* camwood red, the first voice */
+  --ochre:#f0b54a;         /* ochre */
+  --hair:rgba(238,240,255,.24);
+  --hair-soft:rgba(238,240,255,.12);
+  --veil:rgba(8,10,38,.55);
+  --display:"Bricolage Grotesque","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --text:"Literata",Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(.05,.7,.1,1);     /* signature: decelerate, no overshoot */
+  --ease-std:cubic-bezier(.4,0,.2,1);
+  --quick:160ms; --std:520ms; --slow:1100ms;
+  --accent:var(--camwood);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem;background:var(--ground)}
+body{margin:0;background:var(--ground);color:var(--resist);font:400 1.0625rem/1.72 var(--text);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:.09em;text-underline-offset:.2em;transition:color var(--quick) var(--ease-std)}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--ochre);outline-offset:4px;border-radius:2px}
+i,em,cite{font-style:italic}
+p{margin:0}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:650;line-height:1.02;text-wrap:balance;font-stretch:82%}
+
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.no-gl #gl{display:none}
+.no-gl body{background:radial-gradient(120% 90% at 70% 40%,#1c2686 0%,#080a26 70%) fixed}
+main,footer{position:relative;z-index:1}
+
+/* ---------- fixed chrome ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding-top:calc(env(safe-area-inset-top,0px) + .9rem);padding-bottom:.9rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  font:500 .9rem/1 var(--display);pointer-events:none}
+.top::before{content:"";position:absolute;inset:0 0 -1.2rem 0;background:linear-gradient(rgba(6,7,24,.72),rgba(6,7,24,0));z-index:-1;pointer-events:none}
+.top > *{pointer-events:auto}
+.top .mark{margin-left:clamp(4px,4.2vw,72px);text-decoration:none;font-weight:700;font-stretch:80%;letter-spacing:.01em}
+.top .mark span{font-weight:300;color:var(--resist-dim);margin-left:.5em}
+.top .tools{display:flex;gap:.6rem;align-items:center;margin-right:clamp(4px,4.2vw,72px)}
+.pill{font:500 .82rem/1 var(--display);color:var(--resist);background:var(--veil);border:1px solid var(--hair);border-radius:99px;padding:.55rem .9rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:border-color var(--quick) var(--ease-std),background var(--quick) var(--ease-std)}
+.pill:hover{border-color:var(--resist)}
+.menu{position:relative;display:none}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu ol{position:absolute;right:0;top:calc(100% + .5rem);margin:0;padding:.6rem;list-style:none;background:#0b0e33;border:1px solid var(--hair);border-radius:14px;min-width:14rem;display:grid;gap:.1rem}
+.menu ol a{display:block;padding:.6rem .7rem;text-decoration:none;border-radius:8px;font:500 .95rem/1.2 var(--display)}
+.menu ol a[aria-current]{background:var(--hair-soft)}
+
+/* the spine: one thread down the right edge, a knot for every room */
+.spine{position:fixed;z-index:4;top:50%;right:calc(env(safe-area-inset-right,0px) + clamp(14px,2.2vw,34px));transform:translateY(-50%)}
+.spine ol{list-style:none;margin:0;padding:0;display:grid;gap:1.05rem;position:relative}
+.spine ol::before{content:"";position:absolute;right:5px;top:-1.2rem;bottom:-1.2rem;width:1px;background:linear-gradient(var(--hair-soft),var(--hair),var(--hair-soft))}
+.spine a{display:flex;align-items:center;justify-content:flex-end;gap:.7rem;text-decoration:none;font:500 .8rem/1 var(--display);position:relative}
+.spine a i{font-style:normal;opacity:0;transform:translateX(6px);transition:opacity var(--quick) var(--ease-std),transform var(--std) var(--ease);background:var(--veil);padding:.35rem .6rem;border-radius:99px;white-space:nowrap}
+.spine a::after{content:"";width:11px;height:11px;border-radius:50%;border:1px solid var(--resist-dim);background:var(--ground);transition:background var(--std) var(--ease),transform var(--std) var(--ease),border-color var(--std) var(--ease)}
+.spine a:hover i,.spine a:focus-visible i,.spine a[aria-current] i{opacity:1;transform:none}
+.spine a[aria-current]::after{background:var(--camwood);border-color:var(--camwood);transform:scale(1.25)}
+@media (max-width:899px){.spine{display:none}.menu{display:block}}
+.pill,.top .mark{white-space:nowrap}
+@media (max-width:520px){.top .mark span{display:none}}
+
+/* ---------- rooms ---------- */
+.room{min-height:100vh;min-height:100svh;display:grid;align-items:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(5.5rem,14vh,9rem)}
+.in{padding-inline:clamp(4px,4.2vw,72px);width:100%;max-width:92rem;margin-inline:auto}
+.col{max-width:34rem;display:grid;gap:1.25rem;min-width:0}
+.col.wide{max-width:44rem}
+.where{font:500 .95rem/1.2 var(--display);color:var(--resist-dim);display:flex;gap:.75rem;align-items:baseline}
+.where b{font-weight:700;color:var(--accent);font-stretch:78%;font-size:1.05rem}
+h2{font-size:clamp(2.5rem,6.4vw,5.25rem);letter-spacing:-.02em;font-weight:700;font-stretch:78%}
+.lead{font-size:clamp(1.2rem,1.9vw,1.42rem);line-height:1.5;font-weight:400}
+.dim{color:var(--resist-dim)}
+.note{font:400 .92rem/1.55 var(--display);color:var(--resist-dim);max-width:30rem}
+.pull{font:italic 400 clamp(1.25rem,2.2vw,1.6rem)/1.4 var(--text);padding-left:1.1rem;border-left:2px solid var(--accent)}
+.pull small{display:block;font:500 .85rem/1.4 var(--display);font-style:normal;color:var(--resist-dim);margin-top:.6rem}
+
+/* phones: every room opens with the sculpture alone, then the text scrolls over it on a frosted panel */
+@media (max-width:899px){
+  .room:not(.hero):not(.colophon){padding-top:52vh;padding-top:52svh}
+  .room:not(.hero):not(.colophon) .col{position:relative}
+  .room:not(.hero):not(.colophon) .col::before{content:"";position:absolute;inset:-1.4rem -.75rem;z-index:-1;border-radius:18px;background:rgba(7,8,28,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .room .col .col::before{display:none}
+  .person{padding:.75rem;border-radius:16px;background:rgba(7,8,28,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .room.hero h1{font-size:clamp(4.4rem,25vw,11rem)}
+}
+/* heading words rise out of a slit, once */
+.js [data-split] .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
+.js [data-split] .w > span{display:inline-block;transform:translateY(108%);transition:transform var(--slow) var(--ease);transition-delay:calc(var(--i)*45ms)}
+.js [data-split].seen .w > span{transform:none}
+/* cloth panels unroll from the top */
+/* the clip sits on the children: a fully clipped element never reports itself as on screen, so the frame itself stays measurable */
+.js .unroll > *{clip-path:inset(0 0 100% 0);transition:clip-path 1300ms var(--ease),filter var(--slow) var(--ease-std),transform 1600ms var(--ease)}
+.js .unroll.seen > *{clip-path:inset(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){
+  .js [data-split] .w > span{transition:none;transform:none}
+  .js .unroll > *{transition:none;clip-path:none}
+}
+
+/* ---------- hero ---------- */
+.hero{text-align:left;align-items:end;padding-bottom:clamp(3.5rem,10vh,7rem)}
+.hero .col{max-width:none;gap:1.4rem}
+.hero h1{font-size:clamp(4.2rem,17.5vw,17rem);line-height:.82;letter-spacing:-.035em;font-stretch:75%;font-weight:800;display:grid}
+.hero h1 .line{display:block;white-space:nowrap}
+.hero h1 .l{display:inline-block;font-weight:var(--w)}
+.js .hero h1 .l{animation:swell 1400ms var(--ease) both;animation-delay:calc(700ms + var(--i)*48ms)}
+@keyframes swell{from{transform:translateY(.22em);font-weight:200}to{transform:none;font-weight:var(--w)}}
+.hero .sub{font:400 clamp(1.15rem,2vw,1.5rem)/1.4 var(--text);max-width:32rem}
+.hero .meta{font:500 .95rem/1.5 var(--display);color:var(--resist-dim)}
+.js .hero .sub,.js .hero .meta,.js .hero .cue{animation:settle 900ms var(--ease) both;animation-delay:1700ms}
+.js .hero .meta{animation-delay:1850ms}.js .hero .cue{animation-delay:2100ms}
+@keyframes settle{from{transform:translateY(18px)}to{transform:none}}
+.cue{display:inline-flex;align-items:center;gap:.8rem;font:500 .95rem/1 var(--display);text-decoration:none;margin-top:.6rem;width:max-content}
+.cue::before{content:"";width:1px;height:2.6rem;background:linear-gradient(var(--camwood),transparent);animation:drip 2.6s var(--ease-std) infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.js .hero h1 .l,.js .hero .sub,.js .hero .meta,.js .hero .cue,.cue::before{animation:none}}
+
+/* ---------- cloth strip ---------- */
+.cloths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:1.1rem;margin-top:1rem;max-width:44rem;align-items:start}
+.cloths figure{margin:0;display:grid;gap:.55rem;align-content:start;min-width:0}
+.cloths img{width:100%;height:auto;display:block;border:1px solid var(--hair)}
+@media (max-width:560px){.cloths{grid-template-columns:1fr}}
+figcaption{font:400 .8rem/1.45 var(--display);color:var(--resist-dim)}
+figcaption b{color:var(--resist);font-weight:600;display:block}
+
+/* ---------- names ---------- */
+.names{list-style:none;margin:.4rem 0 0;padding:0;display:grid;border-top:1px solid var(--hair)}
+.names li{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;padding:.85rem .2rem;border-bottom:1px solid var(--hair);cursor:default;transition:opacity var(--std) var(--ease-std),padding-left var(--std) var(--ease)}
+.names b{font:650 1.35rem/1.15 var(--display);font-stretch:82%}
+.names span{font:400 .88rem/1.4 var(--display);color:var(--resist-dim)}
+.names p{font-size:.98rem;line-height:1.55;max-height:0;overflow:hidden;opacity:0;transition:max-height var(--std) var(--ease),opacity var(--std) var(--ease-std)}
+.names li.sel{padding-left:.9rem;box-shadow:inset 2px 0 0 var(--accent)}
+.names li.sel p{max-height:9rem;opacity:1}
+.names.has-sel li:not(.sel){opacity:.45}
+@media (hover:none){.names p{max-height:9rem;opacity:1}}
+
+/* ---------- decades ---------- */
+.decade h3{font-size:clamp(4.5rem,15vw,12rem);font-weight:800;font-stretch:75%;letter-spacing:-.04em;line-height:.85;color:var(--accent)}
+.decade h4,.feel h4{font:600 clamp(1.3rem,2.2vw,1.7rem)/1.2 var(--display);font-stretch:85%}
+.decade figure{margin:.6rem 0 0;max-width:26rem}
+.decade figure img{width:100%;display:block;filter:grayscale(1) contrast(1.05);mix-blend-mode:screen;opacity:.9;border:1px solid var(--hair)}
+.d60{--accent:#f0b54a}.d70{--accent:#ff7a4d}.d80{--accent:#aeb8ff}
+
+/* ---------- six mountains ---------- */
+.peaks{list-style:none;margin:.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.6rem;counter-reset:pk;border-top:1px solid var(--hair)}
+.peaks li{counter-increment:pk;padding:.9rem .2rem .9rem 2.3rem;border-bottom:1px solid var(--hair);position:relative;transition:opacity var(--std) var(--ease-std);cursor:default}
+.peaks li::before{content:counter(pk);position:absolute;left:.2rem;top:.85rem;font:700 1.25rem/1 var(--display);color:var(--ochre);font-stretch:78%}
+.peaks b{display:block;font:650 1.12rem/1.2 var(--display);font-stretch:85%}
+.peaks span{font-size:.93rem;line-height:1.5;color:var(--resist-dim);display:block;margin-top:.2rem}
+.peaks.has-sel li:not(.sel){opacity:.4}
+.peaks li.sel b{color:var(--ochre)}
+@media (max-width:560px){.peaks{grid-template-columns:1fr}}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;margin:1rem 0 0;padding:0 0 0 2rem;position:relative;--p:0;display:grid;gap:1.5rem}
+.tl::before,.tl::after{content:"";position:absolute;left:5px;top:.4rem;bottom:.4rem;width:1px;background:var(--hair)}
+.tl::after{background:var(--camwood);width:2px;left:4.5px;transform-origin:top;transform:scaleY(var(--p));box-shadow:0 0 12px var(--camwood)}
+.tl li{position:relative;display:grid;gap:.15rem;opacity:.5;transition:opacity var(--std) var(--ease-std)}
+.tl li.on{opacity:1}
+.tl li::before{content:"";position:absolute;left:calc(-2rem + 1px);top:.42rem;width:9px;height:9px;border-radius:50%;background:var(--ground);border:1px solid var(--resist-dim);z-index:1;transition:background var(--std) var(--ease),border-color var(--std) var(--ease),transform var(--std) var(--ease)}
+.tl li.on::before{background:var(--camwood);border-color:var(--camwood)}
+.tl time{font:700 1.05rem/1.2 var(--display);font-stretch:80%;font-variant-numeric:tabular-nums;color:var(--resist-dim)}
+.tl li p{font-size:.97rem;line-height:1.55}
+.tl li.key time{font-size:clamp(2rem,4.4vw,3.2rem);color:var(--resist);letter-spacing:-.02em;font-weight:800;font-stretch:75%;line-height:1}
+.tl li.key p{font-size:1.08rem}
+.tl li.key::before{width:13px;height:13px;left:calc(-2rem - 1px);top:.8rem}
+.tl li.key.on::before{transform:scale(1.15);box-shadow:0 0 14px var(--camwood)}
+
+/* ---------- six feelings ---------- */
+.feel h3{font-size:clamp(3.6rem,12.5vw,10.5rem);font-weight:800;font-stretch:75%;letter-spacing:-.04em;line-height:.86;color:var(--accent)}
+.feel .see{font:500 .92rem/1.5 var(--display);color:var(--resist-dim)}
+.f1{--accent:#ff8a6b}.f2{--accent:#aeb8ff}.f3{--accent:#f59ac0}.f4{--accent:#f0b54a}.f5{--accent:#b8d6d2}.f6{--accent:#c3adff}
+.count{font:500 .9rem/1 var(--display);color:var(--resist-dim);font-variant-numeric:tabular-nums}
+.fhead{display:flex;align-items:center;gap:1rem}
+.emblem{width:104px;height:104px;flex:none;margin-left:-8px}
+.emblem svg{display:block}
+
+/* ---------- thinkers ---------- */
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,2.2vw,2rem);margin-top:1.2rem}
+@media (max-width:1100px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.people{grid-template-columns:1fr}}
+.person{display:grid;gap:.6rem;align-content:start;min-width:0}
+.person .ph{position:relative;aspect-ratio:1/1;overflow:hidden;background:#0d1a14;border:1px solid var(--hair)}
+.person img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.08);transition:filter var(--slow) var(--ease-std),transform 1600ms var(--ease)}
+.person .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(240,181,74,.42),rgba(27,64,48,.5));mix-blend-mode:multiply;transition:opacity var(--slow) var(--ease-std)}
+.person:hover img,.person:focus-within img{filter:none;transform:scale(1.03)}
+.person:hover .ph::after,.person:focus-within .ph::after{opacity:0}
+.person h3{font-size:1.45rem;font-weight:700;font-stretch:80%;line-height:1.08;margin-top:.3rem}
+.person .role{font:500 .86rem/1.4 var(--display);color:var(--ochre)}
+.person p{font-size:.95rem;line-height:1.58}
+.person .work{font:400 .86rem/1.5 var(--display);color:var(--resist-dim)}
+
+/* ---------- listening ---------- */
+.media{list-style:none;margin:.6rem 0 0;padding:0;border-top:1px solid var(--hair)}
+.media li{border-bottom:1px solid var(--hair)}
+.media a{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.2rem 1rem;padding:1rem .2rem;text-decoration:none;transition:padding-left var(--std) var(--ease),background var(--std) var(--ease-std)}
+.media a:hover,.media a:focus-visible{padding-left:.8rem;background:var(--hair-soft);color:var(--resist)}
+.media .kind{font:600 .84rem/1.5 var(--display);color:var(--camwood);grid-row:span 2}
+.media b{font:600 1.12rem/1.3 var(--display);font-stretch:88%}
+.media span.src{font:400 .86rem/1.45 var(--display);color:var(--resist-dim)}
+
+/* ---------- finale + colophon ---------- */
+.rising{text-align:center}
+.rising .col{margin-inline:auto;max-width:44rem;justify-items:center;position:relative}
+@media (min-width:900px){.rising .col::before{content:"";position:absolute;inset:-18% -22%;z-index:-1;background:radial-gradient(closest-side,rgba(38,13,6,.78),rgba(38,13,6,.5) 60%,transparent)}}
+.rising h2{font-size:clamp(3.4rem,11vw,9.5rem);line-height:.86}
+.go{display:inline-block;margin-top:.8rem;font:650 1.05rem/1 var(--display);text-decoration:none;color:var(--ground);background:var(--resist);padding:1rem 1.5rem;border-radius:99px;transition:transform var(--std) var(--ease),background var(--quick) var(--ease-std)}
+.go:hover{color:var(--ground);background:#fff;transform:translateY(-2px)}
+.go.soon,.go.soon:hover{color:var(--resist);background:transparent;border:1px solid var(--hair);transform:none;font-weight:500}
+.colophon{align-items:start;min-height:0;background:linear-gradient(transparent,rgba(8,6,10,.72) 12rem)}
+.colophon h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
+.colophon h3{font:650 1.02rem/1.3 var(--display);color:var(--ochre);margin-bottom:.6rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:2rem 3rem;margin-top:1.6rem}
+.cols ul{margin:0;padding:0;list-style:none;display:grid;gap:.65rem;font-size:.9rem;line-height:1.5}
+.cols li{padding-left:1.1rem;text-indent:-1.1rem;overflow-wrap:anywhere}
+.credits li{font:400 .82rem/1.5 var(--display);color:var(--resist-dim)}
+.credits li b{color:var(--resist);font-weight:600}
+footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env(safe-area-inset-left,0px));text-align:center;font:400 .86rem/1.6 var(--display);color:var(--resist-dim);background:rgba(8,6,10,.72)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="#top">Voices Rising</a>
+  <div class="tools">
+    <button class="pill" id="motion" type="button" aria-pressed="false">Pause motion</button>
+    <details class="menu">
+      <summary class="pill">Rooms</summary>
+      <ol>
+        <li><a href="#welcome">Welcome</a></li><li><a href="#before">Before the page</a></li><li><a href="#definition">Definition</a></li><li><a href="#history">History</a></li><li><a href="#mountains">Six mountains</a></li><li><a href="#timeline">Timeline</a></li><li><a href="#themes">Themes</a></li><li><a href="#thinkers">Thinkers</a></li><li><a href="#media">Videos and interviews</a></li><li><a href="#sources">Sources</a></li>
+      </ol>
+    </details>
+  </div>
+</header>
+
+<nav class="spine" aria-label="Rooms">
+  <ol>
+    <li><a data-roomlink href="#top"><i>Entrance</i></a></li>
+    <li><a data-roomlink href="#welcome"><i>Welcome</i></a></li>
+    <li><a data-roomlink href="#before"><i>Before the page</i></a></li>
+    <li><a data-roomlink href="#definition"><i>Definition</i></a></li>
+    <li><a data-roomlink href="#history"><i>History, 1960s to 1980s</i></a></li>
+    <li><a data-roomlink href="#mountains"><i>Six mountains</i></a></li>
+    <li><a data-roomlink href="#timeline"><i>Timeline</i></a></li>
+    <li><a data-roomlink href="#themes"><i>Themes</i></a></li>
+    <li><a data-roomlink href="#thinkers"><i>Thinkers</i></a></li>
+    <li><a data-roomlink href="#media"><i>Videos and interviews</i></a></li>
+    <li><a data-roomlink href="#closing"><i>Rising</i></a></li>
+    <li><a data-roomlink href="#sources"><i>Sources and credits</i></a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ENTRANCE -->
+<section class="room hero" id="top" data-stage="hero">
+  <div class="in"><div class="col">
+    <p class="meta">A virtual exhibition on African feminist literature</p>
+    <h1 aria-label="Voices Rising">
+      <span class="line" aria-hidden="true"><span class="l" style="--i:0;--w:200">V</span><span class="l" style="--i:1;--w:250">o</span><span class="l" style="--i:2;--w:300">i</span><span class="l" style="--i:3;--w:360">c</span><span class="l" style="--i:4;--w:420">e</span><span class="l" style="--i:5;--w:480">s</span></span>
+      <span class="line" aria-hidden="true"><span class="l" style="--i:6;--w:540">R</span><span class="l" style="--i:7;--w:600">i</span><span class="l" style="--i:8;--w:650">s</span><span class="l" style="--i:9;--w:700">i</span><span class="l" style="--i:10;--w:750">n</span><span class="l" style="--i:11;--w:800">g</span></span>
+    </h1>
+    <p class="sub">It starts with one thread in the dark. By the last room there are hundreds, and they are all moving upward.</p>
+    <p class="meta">The movement, its history and its literary themes</p>
+    <a class="cue" href="#welcome">Scroll to enter</a>
+  </div></div>
+</section>
+
+<!-- I WELCOME -->
+<section class="room" id="welcome" data-stage="hush">
+  <div class="in"><div class="col">
+    <p class="where"><b>Room I</b> Welcome</p>
+    <h2 data-split>Hush</h2>
+    <p class="lead">For centuries, African women’s lives were described mostly by others.</p>
+    <p>Missionaries, colonial officers and anthropologists wrote about them. So did the first celebrated generation of African novelists, most of them men, who often cast women as mothers, wives and symbols of the land. Women were seldom the ones holding the pen.</p>
+    <p>From the 1960s onward, women began to publish their own stories and to question who holds power in the home, the village, the school and the nation.</p>
+    <p>This exhibition explores what African feminist literature is, where it came from, the themes that run through it, and the thinkers who gave it a vocabulary.</p>
+    <p class="note">Each room is built around a feeling, and the threads behind the text change shape with it. Move your cursor through them. In two rooms the lists respond when you point at them.</p>
+  </div></div>
+</section>
+
+<!-- II BEFORE THE PAGE -->
+<section class="room" id="before" data-stage="before">
+  <div class="in"><div class="col wide">
+    <p class="where"><b>Room II</b> Before the page</p>
+    <h2 data-split>Never really silent</h2>
+    <p class="lead" style="max-width:34rem">The quiet in the first room is a half-truth. Women were not in print, but they were not voiceless.</p>
+    <div class="col">
+      <p>They composed praise poems and work songs. They told the evening stories that Flora Nwapa and Ama Ata Aidoo later named as their first schooling in narrative. And they wrote in other materials. Yoruba women dyed <i>adire</i> cloth in indigo, drawing patterns in cassava starch that carry names and proverbs. Igbo women painted <i>uli</i> on walls and skin. Among the Kuba of the Congo, men wove panels of raffia and women embroidered them with interlocking patterns that have names and are improvised as the needle goes, so that no two cloths repeat.</p>
+      <p>They also organised. In November 1929 thousands of women in south-eastern Nigeria rose against colonial taxation and the warrant chiefs who enforced it. The British called it the Aba riots. The women called it <i>Ogu Umunwanyi</i>, the Women’s War.</p>
+      <p>The words <i>text</i> and <i>textile</i> share a Latin root, <i>texere</i>, to weave. That is why this exhibition is made of thread.</p>
+    </div>
+    <div class="cloths">
+      <figure class="unroll"><img src="assets/img/kuba-1.jpg" alt="A square raffia cloth covered in an interlocking maze of dark angular lines on pale gold" width="1200" height="1133" loading="lazy"><figcaption><b>Embroidered raffia pile cloth</b>Kuba peoples, Democratic Republic of Congo, 1900s. Raffia and dye. The Cleveland Museum of Art, 1991.224.</figcaption></figure>
+      <figure class="unroll"><img src="assets/img/kuba-2.jpg" alt="A long raffia panel pieced from many small rectangles, each embroidered with a different diamond or checker pattern" width="1500" height="659" loading="lazy"><figcaption><b>Embroidered raffia pile cloth</b>Kuba peoples, Democratic Republic of Congo, 1900s. Raffia and dye. The Cleveland Museum of Art, 1991.225. Every rectangle is a different pattern.</figcaption></figure>
+    </div>
+  </div></div>
+</section>
+
+<!-- III DEFINITION -->
+<section class="room" id="definition" data-stage="naming">
+  <div class="in"><div class="col">
+    <p class="where"><b>Room III</b> Definition</p>
+    <h2 data-split>A name of our own</h2>
+    <p class="lead">African feminist literature is writing, mostly by African women, that examines women’s experience under patriarchy, colonialism and changing social traditions, and imagines greater freedom and dignity for women.</p>
+    <p>It is not a copy of Western feminism. Its writers and critics insist that it grows from African histories, family structures, languages and communities. Many were uneasy with the word <i>feminist</i> itself and proposed names of their own. The names disagree with each other, and the argument between them is part of the movement.</p>
+    <ul class="names" aria-label="Names proposed for African feminism">
+      <li tabindex="0" data-strand="0"><b>Feminism with a small “f”</b><span>Buchi Emecheta, 1988</span><p>Emecheta wrote about the daily lives of the women she knew and accepted the label only in lower case, on her own terms.</p></li>
+      <li tabindex="0" data-strand="1"><b>Womanism</b><span>Chikwenye Okonjo Ogunyemi, 1985</span><p>A Black-centred philosophy that wants meaningful union between women, men and children, and reads racial, cultural and economic questions alongside sexual ones.</p></li>
+      <li tabindex="0" data-strand="2"><b>STIWA</b><span>Molara Ogundipe-Leslie, 1994</span><p>Social Transformation Including Women in Africa. It places women inside the remaking of the whole continent and sidesteps the charge of imitating the West.</p></li>
+      <li tabindex="0" data-strand="3"><b>Motherism</b><span>Catherine Acholonu, 1995</span><p>An Afrocentric alternative built on motherhood, nature and nurture as sources of authority.</p></li>
+      <li tabindex="0" data-strand="4"><b>Nego-feminism</b><span>Obioma Nnaemeka, 2004</span><p>The feminism of negotiation, and of “no ego”. It knows when to confront patriarchy and when to go around it.</p></li>
+      <li tabindex="0" data-strand="5"><b>Femalism</b><span>Chioma Opara, 2005</span><p>Reads the female body as the place where the wounds of the nation and the land are written.</p></li>
+      <li tabindex="0" data-strand="6"><b>Snail-sense feminism</b><span>Akachi Adimora-Ezeigbo, 2012</span><p>Take the snail’s way over thorns and rock: slow, patient, tongue well oiled, and always moving forward.</p></li>
+    </ul>
+    <p class="pull">African feminism often works alongside men, family and community, while still challenging injustice within them.<small>The key idea of this room</small></p>
+  </div></div>
+</section>
+
+<!-- IV HISTORY -->
+<div id="history">
+<section class="room decade d60" data-stage="d60">
+  <div class="in"><div class="col">
+    <p class="where"><b>Room IV</b> Historical background, 1960s to 1980s</p>
+    <h3 data-split>1960s</h3>
+    <h4>Hope. Independence arrives, and the pen changes hands.</h4>
+    <p>Seventeen African countries became independent in 1960 alone. Hopes for a new society were high. Yet women who had traded, marched and organised through the nationalist years were often left out of political and economic leadership, and the new national literatures were written largely by men.</p>
+    <p>Then fiction by women began to appear in print. Ama Ata Aidoo’s play <i>The Dilemma of a Ghost</i> was staged in 1964 and published the next year. In 1966 Heinemann published Flora Nwapa’s <i>Efuru</i>, the first novel by a Nigerian woman to be published internationally, and Grace Ogot’s <i>The Promised Land</i> appeared in Nairobi.</p>
+  </div></div>
+</section>
+<section class="room decade d70" data-stage="d70">
+  <div class="in"><div class="col">
+    <h3 data-split>1970s</h3>
+    <h4>Restlessness. Finding a voice, and using it.</h4>
+    <p>The United Nations named 1975 International Women’s Year and held its first world conference on women in Mexico City. The Decade for Women followed, from 1976 to 1985. In 1977 African scholars founded the Association of African Women for Research and Development in Dakar, so that research on African women would be led by African women.</p>
+    <p>In fiction, Buchi Emecheta, Ama Ata Aidoo, Bessie Head, Nawal El Saadawi and Mariama Bâ challenged what was expected of women in marriage, motherhood and obedience. The waves in this room are higher than in the last one for a reason.</p>
+  </div></div>
+</section>
+<section class="room decade d80" data-stage="d80">
+  <div class="in"><div class="col">
+    <h3 data-split>1980s</h3>
+    <h4>Clarity. The movement is named.</h4>
+    <p>Critics began to theorise African women’s writing. Filomina Chioma Steady set out an African feminism in 1981. Molara Ogundipe-Leslie’s essays described the many burdens African women carry. Chikwenye Okonjo Ogunyemi’s essay on womanism appeared in 1985, the year the Decade for Women closed with a conference in Nairobi. <i>Ngambika</i>, the first major collection of criticism on women in African literature, followed in 1986.</p>
+    <p>In 1988 Tsitsi Dangarembga published <i>Nervous Conditions</i>, and the generation that had grown up reading Nwapa and Emecheta started to answer them.</p>
+  </div></div>
+</section>
+</div>
+
+<!-- V SIX MOUNTAINS -->
+<section class="room" id="mountains" data-stage="weight">
+  <div class="in"><div class="col wide">
+    <p class="where"><b>Room V</b> A thinker’s image</p>
+    <h2 data-split>Weight</h2>
+    <p class="lead" style="max-width:34rem">Molara Ogundipe-Leslie wrote that the African woman carries six mountains on her back.</p>
+    <p style="max-width:34rem">The image explains why one imported word could not hold the whole struggle. Only one of the six mountains is men. Point at a mountain to find it in the range behind.</p>
+    <ol class="peaks">
+      <li tabindex="0" data-peak="0"><b>Oppression from outside</b><span>Colonialism and the neo-colonialism that followed it.</span></li>
+      <li tabindex="0" data-peak="1"><b>Traditional structures</b><span>Feudal, slave-based and communal orders that fixed her place.</span></li>
+      <li tabindex="0" data-peak="2"><b>Her backwardness</b><span>Poverty and lack of schooling, themselves products of colonial rule.</span></li>
+      <li tabindex="0" data-peak="3"><b>Man</b><span>Centuries of male authority that he is slow to give up.</span></li>
+      <li tabindex="0" data-peak="4"><b>Her colour, her race</b><span>Her position in a world order built on racism.</span></li>
+      <li tabindex="0" data-peak="5"><b>Herself</b><span>The self-image she has absorbed from all the others. The hardest to climb.</span></li>
+    </ol>
+    <p class="note">From <i>Re-creating Ourselves: African Women and Critical Transformations</i> (1994), which gathers essays she first published in the 1980s.</p>
+  </div></div>
+</section>
+
+<!-- VI TIMELINE -->
+<section class="room" id="timeline" data-stage="timeline">
+  <div class="in"><div class="col">
+    <p class="where"><b>Room VI</b> Development timeline</p>
+    <h2 data-split>Momentum</h2>
+    <p class="lead">Each knot is a year when something was added that could not be taken back.</p>
+    <ol class="tl">
+      <li><time datetime="1929">1929</time><p>The Women’s War in south-eastern Nigeria. A reminder that the organising came long before the novels.</p></li>
+      <li><time datetime="1965">1965</time><p>Ama Ata Aidoo publishes her play <i>The Dilemma of a Ghost</i>.</p></li>
+      <li class="key"><time datetime="1966">1966</time><p>Flora Nwapa publishes <i>Efuru</i>, a landmark: the first novel by a Nigerian woman to be published internationally.</p></li>
+      <li class="key"><time datetime="1972">1972</time><p>Buchi Emecheta publishes <i>In the Ditch</i>, drawing on her life as a single mother in London.</p></li>
+      <li><time datetime="1973">1973</time><p>Bessie Head publishes <i>A Question of Power</i> from exile in Botswana.</p></li>
+      <li class="key"><time datetime="1975">1975</time><p>UN International Women’s Year and the Mexico City conference. The Decade for Women runs from 1976 to 1985.</p></li>
+      <li><time datetime="1977">1977</time><p>Aidoo publishes <i>Our Sister Killjoy</i>. AAWORD is founded in Dakar.</p></li>
+      <li class="key"><time datetime="1979">1979</time><p>Mariama Bâ’s <i>Une si longue lettre</i> (<i>So Long a Letter</i>) and Emecheta’s <i>The Joys of Motherhood</i> appear. Bâ’s novel wins the first Noma Award the following year.</p></li>
+      <li><time datetime="1981">1981</time><p>Filomina Chioma Steady edits <i>The Black Woman Cross-Culturally</i>. <i>So Long a Letter</i> appears in English.</p></li>
+      <li class="key"><time datetime="1985">1985</time><p>Ogunyemi’s essay on womanism is published in <i>Signs</i>. The Decade for Women closes with the Nairobi conference.</p></li>
+      <li><time datetime="1986">1986</time><p><i>Ngambika: Studies of Women in African Literature</i> gathers the new criticism in one book.</p></li>
+      <li><time datetime="1987">1987</time><p>Ifi Amadiume’s <i>Male Daughters, Female Husbands</i> shows how flexible gender was in an Igbo town before colonial rule.</p></li>
+      <li class="key"><time datetime="1988">1988</time><p>Tsitsi Dangarembga publishes <i>Nervous Conditions</i>. Emecheta delivers “Feminism with a Small ‘f’!”.</p></li>
+      <li><time datetime="1992">1992</time><p>Margaret Busby’s anthology <i>Daughters of Africa</i> collects more than 200 women writers of African descent.</p></li>
+      <li class="key"><time datetime="1994">1994–1997</time><p>Theory consolidates: Ogundipe-Leslie’s <i>Re-creating Ourselves</i> (1994), Amina Mama’s <i>Beyond the Masks</i> (1995), Ogunyemi’s <i>Africa Wo/Man Palava</i> (1996), Kolawole’s <i>Womanism and African Consciousness</i> (1997).</p></li>
+      <li><time datetime="2004">2004</time><p>Obioma Nnaemeka publishes “Nego-Feminism” in <i>Signs</i>.</p></li>
+      <li><time datetime="2006">2006</time><p>The first African Feminist Forum meets in Accra and adopts the Charter of Feminist Principles for African Feminists.</p></li>
+    </ol>
+  </div></div>
+</section>
+
+<!-- VII THEMES -->
+<div id="themes">
+<section class="room feel f1" data-stage="anger">
+  <div class="in"><div class="col">
+    <p class="where"><b>Room VII</b> Major characteristics and themes</p>
+    <p class="lead">Six themes run through the writing. Each one is easier to recognise as a feeling. The cloth beside you is re-dyed for each.</p>
+    <div class="fhead"><div class="emblem" data-emblem="anger" aria-hidden="true"></div><p class="count">1 of 6</p></div>
+    <h3 data-split>Anger</h3>
+    <h4>Patriarchy and inequality</h4>
+    <p>The texts expose how law, custom and family give men authority over women’s bodies, property and choices. The anger is rarely loud. In <i>So Long a Letter</i> it is a widow writing steadily to her oldest friend about the husband who took their daughter’s classmate as a second wife.</p>
+    <p class="see">Read it in <i>So Long a Letter</i>, Mariama Bâ. The cloth shows bars.</p>
+  </div></div>
+</section>
+<section class="room feel f2" data-stage="longing">
+  <div class="in"><div class="col">
+    <div class="fhead"><div class="emblem" data-emblem="longing" aria-hidden="true"></div><p class="count">2 of 6</p></div>
+    <h3 data-split>Longing</h3>
+    <h4>Female identity and independence</h4>
+    <p>Heroines refuse to be defined only as wives or mothers. They look for selfhood, work and self-respect. Efuru is a gifted trader whose marriages fail her. She ends the novel devoted to Uhamiri, the goddess of the lake, who gives women wealth and beauty and is herself childless.</p>
+    <p class="see">Read it in <i>Efuru</i>, Flora Nwapa. The cloth shows rings around a centre.</p>
+  </div></div>
+</section>
+<section class="room feel f3" data-stage="devotion">
+  <div class="in"><div class="col">
+    <div class="fhead"><div class="emblem" data-emblem="devotion" aria-hidden="true"></div><p class="count">3 of 6</p></div>
+    <h3 data-split>Devotion</h3>
+    <h4>Marriage and motherhood</h4>
+    <p>Motherhood is honoured and it is a burden, often in the same sentence. Polygamy and childlessness decide a woman’s standing. Nnu Ego gives everything to her children and dies alone at the roadside. Emecheta took her title from the last lines of <i>Efuru</i> and meant it to sting.</p>
+    <p class="see">Read it in <i>The Joys of Motherhood</i>, Buchi Emecheta. The cloth shows calabashes, each holding a seed.</p>
+  </div></div>
+</section>
+<section class="room feel f4" data-stage="hunger">
+  <div class="in"><div class="col">
+    <div class="fhead"><div class="emblem" data-emblem="hunger" aria-hidden="true"></div><p class="count">4 of 6</p></div>
+    <h3 data-split>Hunger</h3>
+    <h4>Education and economic freedom</h4>
+    <p>Schooling and an income of one’s own appear as the way out of dependence, and they carry costs. Tambu grows maize to pay her own school fees. Her real chance comes only when her brother dies and the family needs another child to educate.</p>
+    <p class="pull">“I was not sorry when my brother died.”<small>The first sentence of <i>Nervous Conditions</i>, Tsitsi Dangarembga, 1988</small></p>
+    <p class="see">The cloth shows a staircase.</p>
+  </div></div>
+</section>
+<section class="room feel f5" data-stage="fracture">
+  <div class="in"><div class="col">
+    <div class="fhead"><div class="emblem" data-emblem="fracture" aria-hidden="true"></div><p class="count">5 of 6</p></div>
+    <h3 data-split>Fracture</h3>
+    <h4>Colonialism</h4>
+    <p>Colonial rule added its own gender hierarchies to the ones already there. Mission schools trained girls for the home. Cash crops and waged work went to men. European ideas of womanhood pushed aside roles women had held in farming, trade and ritual. Dangarembga’s title comes from Sartre’s preface to Fanon: the condition of the colonised is a nervous condition. In the novel it is Nyasha, the cousin with the English education, who breaks.</p>
+    <p class="see">Read it in <i>Nervous Conditions</i>, Tsitsi Dangarembga. The cloth shows a pattern split along a fault.</p>
+  </div></div>
+</section>
+<section class="room feel f6" data-stage="tension">
+  <div class="in"><div class="col">
+    <div class="fhead"><div class="emblem" data-emblem="tension" aria-hidden="true"></div><p class="count">6 of 6</p></div>
+    <h3 data-split>Tension</h3>
+    <h4>Tradition and modernity</h4>
+    <p>These writers neither reject tradition nor romanticise it. They ask which customs protect women and which confine them, and they are just as sceptical of what arrives labelled as progress. Aidoo’s Sissie travels to Europe on a scholarship and writes home unimpressed.</p>
+    <p class="see">Read it in <i>Our Sister Killjoy</i>, Ama Ata Aidoo. The cloth shows a hand-drawn chevron meeting a ruled line.</p>
+  </div></div>
+</section>
+</div>
+
+<!-- VIII THINKERS -->
+<section class="room" id="thinkers" data-stage="thinkers">
+  <div class="in">
+    <div class="col">
+      <p class="where"><b>Room VIII</b> African feminist thinkers</p>
+      <h2 data-split>Four who gave it words</h2>
+      <p class="lead">The novels came first. These four scholars built the vocabulary that lets us read them as a movement.</p>
+    </div>
+    <div class="people">
+      <article class="person" tabindex="0">
+        <div class="ph unroll"><img src="assets/portraits/ogundipe-leslie.jpg" alt="Portrait of Molara Ogundipe-Leslie" style="object-position:55% 30%" loading="lazy"></div>
+        <h3>Molara Ogundipe-Leslie</h3>
+        <p class="role">Nigerian poet and critic, 1940–2019</p>
+        <p>Proposed STIWA and argued that African women carry many burdens at once: colonialism, tradition, patriarchy, poverty, race and their own self-image.</p>
+        <p class="work">Key work: <i>Re-creating Ourselves</i> (1994)</p>
+      </article>
+      <article class="person" tabindex="0">
+        <div class="ph unroll"><img src="assets/portraits/ogunyemi.jpg" alt="Portrait of Chikwenye Okonjo Ogunyemi" style="object-position:50% 40%" loading="lazy"></div>
+        <h3>Chikwenye Okonjo Ogunyemi</h3>
+        <p class="role">Nigerian literary scholar</p>
+        <p>Developed African womanism, which values family and community and the collaboration of women and men. She began using the word in the same years as Alice Walker.</p>
+        <p class="work">Key work: <i>Africa Wo/Man Palava</i> (1996)</p>
+      </article>
+      <article class="person" tabindex="0">
+        <div class="ph unroll"><img src="assets/portraits/kolawole.jpg" alt="Portrait of Mary E. Modupe Kolawole" style="object-position:50% 35%" loading="lazy"></div>
+        <h3>Mary E. Modupe Kolawole</h3>
+        <p class="role">Nigerian scholar</p>
+        <p>Argued for an African-centred womanism grounded in local cultures and in women’s own self-definition. She pointed to oral traditions as proof that African women have always spoken for themselves.</p>
+        <p class="work">Key work: <i>Womanism and African Consciousness</i> (1997)</p>
+      </article>
+      <article class="person" tabindex="0">
+        <div class="ph unroll"><img src="assets/portraits/mama.jpg" alt="Portrait of Amina Mama" style="object-position:50% 25%" loading="lazy"></div>
+        <h3>Amina Mama</h3>
+        <p class="role">Nigerian-British scholar</p>
+        <p>Studies gender, subjectivity, the state and militarism. She led the building of the African Gender Institute at the University of Cape Town from 1999 and was founding editor of the journal <i>Feminist Africa</i>.</p>
+        <p class="work">Key work: <i>Beyond the Masks</i> (1995)</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- IX MEDIA -->
+<section class="room" id="media" data-stage="listening">
+  <div class="in"><div class="col wide" style="max-width:38rem">
+    <p class="where"><b>Room IX</b> Videos and interviews</p>
+    <h2 data-split>Now listen</h2>
+    <p class="lead">You have read about them. Hear them in their own voices. Each link opens in a new tab.</p>
+    <ul class="media">
+      <li><a href="https://www.africanfeministforum.awdf.org/video-prof-amina-mama-on-gender-religion-and-militarism" target="_blank" rel="noopener"><span class="kind">Video</span><b>Prof. Amina Mama on gender, religion and militarism</b><span class="src">JSO Interview, posted by the African Feminist Forum, July 2013</span></a></li>
+      <li><a href="https://www.international.ucla.edu/asc/article/125148" target="_blank" rel="noopener"><span class="kind">Audio</span><b>African Women in War Zones: A Feminist Perspective</b><span class="src">Amina Mama, UCLA African Studies Center, March 2012. 47 minutes, with transcript</span></a></li>
+      <li><a href="https://thefeministwire.com/2014/10/feminists-love-amina-mama/" target="_blank" rel="noopener"><span class="kind">Interview</span><b>Feminists We Love: Professor Amina Mama</b><span class="src">Hakima Abbas for The Feminist Wire, October 2014</span></a></li>
+      <li><a href="https://thenewsnigeria.com.ng/2019/06/26/prof-molara-ogundipes-last-interview-with-thenews-how-to-be-a-great-writer/" target="_blank" rel="noopener"><span class="kind">Interview</span><b>Prof. Molara Ogundipe’s last interview</b><span class="src">TheNEWS (Nigeria), published 26 June 2019</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=W_gJwy9yjrk" target="_blank" rel="noopener"><span class="kind">Video</span><b>Ama Ata Aidoo on BBC HARDtalk</b><span class="src">Interviewed by Zeinab Badawi, July 2014</span></a></li>
+    </ul>
+    <p class="pull">“Development is about people, not guns.”<small>Amina Mama, in The Feminist Wire, 2014</small></p>
+  </div></div>
+</section>
+
+<!-- X RISING -->
+<section class="room rising" id="closing" data-stage="rising">
+  <div class="in"><div class="col">
+    <p class="where"><b>Room X</b> Where the exhibition ends</p>
+    <h2 data-split>Rising</h2>
+    <p class="lead">In 1966 there was one novel. Thirty years later there was a field: novelists, critics, journals, and a vocabulary argued over in African terms.</p>
+    <p>In 2006 feminists from across the continent met in Accra and wrote a charter that names them as feminists with no “ifs” or “buts”. The thread you followed in the first room is somewhere in this one. It is no longer possible to pick it out.</p>
+    <a class="go" href="#top">Walk through again from the first thread</a>
+  </div></div>
+</section>
+
+<!-- SOURCES -->
+<section class="room colophon" id="sources" data-stage="colophon">
+  <div class="in">
+    <div class="col"><h2>Sources and image credits</h2></div>
+    <div class="cols">
+      <div>
+        <h3>Primary and critical works</h3>
+        <ul>
+          <li>Acholonu, Catherine. <i>Motherism: The Afrocentric Alternative to Feminism</i>. Afa Publications, 1995.</li>
+          <li>Adimora-Ezeigbo, Akachi. <i>Snail-Sense Feminism: Building on an Indigenous Model</i>. Wealthsmith, 2012.</li>
+          <li>Aidoo, Ama Ata. <i>Our Sister Killjoy</i>. Longman, 1977.</li>
+          <li>Amadiume, Ifi. <i>Male Daughters, Female Husbands</i>. Zed Books, 1987.</li>
+          <li>Bâ, Mariama. <i>So Long a Letter</i>. Trans. Modupé Bodé-Thomas. Heinemann, 1981.</li>
+          <li>Dangarembga, Tsitsi. <i>Nervous Conditions</i>. The Women’s Press, 1988.</li>
+          <li>Davies, Carole Boyce, and Anne Adams Graves, eds. <i>Ngambika: Studies of Women in African Literature</i>. Africa World Press, 1986.</li>
+          <li>Emecheta, Buchi. <i>The Joys of Motherhood</i>. Allison &amp; Busby, 1979.</li>
+          <li>Emecheta, Buchi. “Feminism with a Small ‘f’!” <i>Criticism and Ideology</i>, ed. Kirsten Holst Petersen. Scandinavian Institute of African Studies, 1988.</li>
+          <li>Kolawole, Mary E. Modupe. <i>Womanism and African Consciousness</i>. Africa World Press, 1997.</li>
+          <li>Mama, Amina. <i>Beyond the Masks: Race, Gender and Subjectivity</i>. Routledge, 1995.</li>
+          <li>Nnaemeka, Obioma. “Nego-Feminism: Theorizing, Practicing, and Pruning Africa’s Way.” <i>Signs</i> 29.2 (2004).</li>
+          <li>Nwapa, Flora. <i>Efuru</i>. Heinemann, 1966.</li>
+          <li>Ogundipe-Leslie, Molara. <i>Re-creating Ourselves: African Women and Critical Transformations</i>. Africa World Press, 1994.</li>
+          <li>Ogunyemi, Chikwenye Okonjo. “Womanism: The Dynamics of the Contemporary Black Female Novel in English.” <i>Signs</i> 11.1 (1985): 63–80.</li>
+          <li>Ogunyemi, Chikwenye Okonjo. <i>Africa Wo/Man Palava: The Nigerian Novel by Women</i>. University of Chicago Press, 1996.</li>
+          <li>Opara, Chioma. “On the African Concept of Transcendence: Conflating Nature, Nurture and Creativity.” <i>Melintas</i> 21.2 (2005).</li>
+          <li>Steady, Filomina Chioma, ed. <i>The Black Woman Cross-Culturally</i>. Schenkman, 1981.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Interviews, lectures and web sources</h3>
+        <ul>
+          <li>Abbas, Hakima. “Feminists We Love: Professor Amina Mama.” <i>The Feminist Wire</i>, 24 Oct. 2014. thefeministwire.com/2014/10/feminists-love-amina-mama/</li>
+          <li>African Feminist Forum. <i>Charter of Feminist Principles for African Feminists</i>. Accra, 2006. africanfeministforum.awdf.org</li>
+          <li>Mama, Amina. “African Women in War Zones: A Feminist Perspective.” UCLA African Studies Center, 6 Mar. 2012. international.ucla.edu/asc/article/125148</li>
+          <li>“Prof. Molara Ogundipe’s Last Interview With TheNEWS.” <i>TheNEWS</i>, 26 June 2019.</li>
+          <li>“Video: Prof. Amina Mama on Gender, Religion and Militarism.” African Feminist Forum, 5 July 2013.</li>
+          <li>Victoria and Albert Museum. “Adire: tied and dyed indigo textiles.” vam.ac.uk/articles/adire-tied-and-dyed-indigo-textiles</li>
+        </ul>
+        <h3 style="margin-top:1.8rem">Images</h3>
+        <ul class="credits" id="credits">
+          <li><b>Embroidered raffia pile cloths (two):</b> Kuba peoples, Democratic Republic of Congo, 1900s. The Cleveland Museum of Art, John L. Severance Fund, 1991.224 and 1991.225. Open Access, CC0. clevelandart.org/art/1991.224 and clevelandart.org/art/1991.225</li>
+          <li><b>Portraits of the four thinkers:</b> supplied by the exhibition team. Sources and licences to be added.</li>
+          <li><b>Moving thread artwork:</b> original, generated in the browser for this exhibition.</li>
+          <li><b>Six theme emblems:</b> original animations made for this exhibition in LottieFiles Creator.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Voices Rising. A virtual exhibition on African feminist literature.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js"></script>
+<script>window.VR_EMBLEMS={"anger":{"v":"5.7.0","fr":30.0,"ip":0.0,"op":120.0,"w":240,"h":240,"meta":{"g":"lottiefiles-creator-mcp 1.6.1"},"layers":[{"ty":4,"nm":"bar4","ind":1,"ks":{"a":{"a":0,"k":[0.0,-80.0]},"p":{"a":0,"k":[184.0,40.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":1,"k":[{"t":0.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":27.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":34.5,"s":[-2.864789],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":75.0,"s":[-3.151268],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":96.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[-0.0],"o":{"x":1.0,"y":1.0}}]},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"bar4","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[12.0,160.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"bar3","ind":2,"ks":{"a":{"a":0,"k":[0.0,-80.0]},"p":{"a":0,"k":[152.0,40.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":1,"k":[{"t":0.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":27.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":34.5,"s":[-9.167325],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":75.0,"s":[-10.084057],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":96.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[-0.0],"o":{"x":1.0,"y":1.0}}]},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"bar3","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[12.0,160.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"bar2","ind":3,"ks":{"a":{"a":0,"k":[0.0,-80.0]},"p":{"a":0,"k":[120.0,40.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"bar2","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[12.0,160.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"bar1","ind":4,"ks":{"a":{"a":0,"k":[0.0,-80.0]},"p":{"a":0,"k":[88.0,40.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":1,"k":[{"t":0.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":27.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":34.5,"s":[9.167325],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":75.0,"s":[10.084057],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":96.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[-0.0],"o":{"x":1.0,"y":1.0}}]},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"bar1","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[12.0,160.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"bar0","ind":5,"ks":{"a":{"a":0,"k":[0.0,-80.0]},"p":{"a":0,"k":[56.0,40.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":1,"k":[{"t":0.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":27.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":34.5,"s":[2.864789],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":75.0,"s":[3.151268],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":96.0,"s":[-0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[-0.0],"o":{"x":1.0,"y":1.0}}]},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"bar0","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[12.0,160.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"pressure","ind":6,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":1,"k":[{"t":0.0,"s":[100.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":27.0,"s":[100.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":34.5,"s":[190.0,190.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":75.0,"s":[200.0,200.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":96.0,"s":[100.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[100.0,100.0],"o":{"x":1.0,"y":1.0}}]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"pressure","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[34.0,34.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[1.0,0.5411765,0.41960785]},"o":{"a":0,"k":100.0},"r":1}]}],"assets":[]},"longing":{"v":"5.7.0","fr":30.0,"ip":0.0,"op":120.0,"w":240,"h":240,"meta":{"g":"lottiefiles-creator-mcp 1.6.1"},"layers":[{"ty":4,"nm":"orbiter","ind":1,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":1,"k":[{"t":0.0,"s":[-0.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":120.0,"s":[360.0],"o":{"x":1.0,"y":1.0}}]},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"gr","it":[{"ty":"el","nm":"dot","p":{"a":1,"k":[{"t":0.0,"s":[80.0,0.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":60.0,"s":[46.0,0.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[80.0,0.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[18.0,18.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1},{"ty":"tr","a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}}]}]},{"ty":4,"nm":"self","ind":2,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":1,"k":[{"t":0.0,"s":[100.0,100.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":60.0,"s":[112.0,112.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[100.0,100.0],"o":{"x":1.0,"y":1.0}}]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"self","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[40.0,40.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.68235296,0.72156864,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"orbit","ind":3,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"orbit","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[160.0,160.0]},"d":1},{"ty":"st","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":40.0},"w":{"a":0,"k":2.0},"lc":1,"lj":1,"ml":4.0},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":0.0},"r":1}]}],"assets":[]},"devotion":{"v":"5.7.0","fr":30.0,"ip":0.0,"op":120.0,"w":240,"h":240,"meta":{"g":"lottiefiles-creator-mcp 1.6.1"},"layers":[{"ty":4,"nm":"child2","ind":1,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[87.091034,139.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":66.0,"s":[33.39746,170.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[87.091034,139.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"child2","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[16.0,16.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"child1","ind":2,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[152.90897,139.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":60.0,"s":[206.60254,170.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[152.90897,139.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"child1","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[16.0,16.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"child0","ind":3,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[120.0,82.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":54.0,"s":[120.0,20.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[120.0,82.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"child0","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[16.0,16.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"seed","ind":4,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":1,"k":[{"t":0.0,"s":[100.0,100.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":60.0,"s":[42.0,42.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[100.0,100.0],"o":{"x":1.0,"y":1.0}}]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"seed","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[46.0,46.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.9607843,0.6039216,0.7529412]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"calabash","ind":5,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":1,"k":[{"t":0.0,"s":[100.0,100.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":60.0,"s":[105.99999,105.99999],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[100.0,100.0],"o":{"x":1.0,"y":1.0}}]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"calabash","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[120.0,120.0]},"d":1},{"ty":"st","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"w":{"a":0,"k":4.0},"lc":1,"lj":1,"ml":4.0},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":0.0},"r":1}]}],"assets":[]},"hunger":{"v":"5.7.0","fr":30.0,"ip":0.0,"op":120.0,"w":240,"h":240,"meta":{"g":"lottiefiles-creator-mcp 1.6.1"},"layers":[{"ty":4,"nm":"climber","ind":1,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[48.0,164.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":7.5,"s":[48.0,164.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":18.0,"s":[84.0,136.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":25.5,"s":[84.0,136.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":36.0,"s":[120.0,108.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":43.5,"s":[120.0,108.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":54.0,"s":[156.0,80.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":61.5,"s":[156.0,80.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":72.0,"s":[192.0,52.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":102.6,"s":[192.0,52.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":105.0,"s":[48.0,164.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[48.0,164.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"climber","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[20.0,20.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.9411765,0.70980394,0.2901961]},"o":{"a":1,"k":[{"t":90.0,"s":[100.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":100.5,"s":[0.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":108.0,"s":[0.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":118.5,"s":[100.0],"o":{"x":1.0,"y":1.0}}]},"r":1}]},{"ty":4,"nm":"step4","ind":2,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[192.0,136.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"step4","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[24.0,136.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"step3","ind":3,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[156.0,150.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"step3","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[24.0,108.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"step2","ind":4,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,164.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"step2","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[24.0,80.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"step1","ind":5,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[84.0,178.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"step1","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[24.0,52.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"step0","ind":6,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[48.0,192.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"step0","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[24.0,24.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]}],"assets":[]},"fracture":{"v":"5.7.0","fr":30.0,"ip":0.0,"op":120.0,"w":240,"h":240,"meta":{"g":"lottiefiles-creator-mcp 1.6.1"},"layers":[{"ty":4,"nm":"halfB","ind":1,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[0.0,0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":24.0,"s":[0.0,0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":31.499998,"s":[-3.0,17.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":78.0,"s":[-4.0,19.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":108.0,"s":[0.0,0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[0.0,0.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"c":true,"v":[[184.0,64.0],[184.0,184.0],[64.0,184.0]],"i":[[0.0,0.0],[0.0,0.0],[0.0,0.0]],"o":[[0.0,0.0],[0.0,0.0],[0.0,0.0]]}},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1},{"ty":"tr","a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}}]}]},{"ty":4,"nm":"halfA","ind":2,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[0.0,0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":24.0,"s":[0.0,0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":31.499998,"s":[3.0,-17.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":78.0,"s":[4.0,-19.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":108.0,"s":[0.0,0.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[0.0,0.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"c":true,"v":[[56.0,56.0],[176.0,56.0],[56.0,176.0]],"i":[[0.0,0.0],[0.0,0.0],[0.0,0.0]],"o":[[0.0,0.0],[0.0,0.0],[0.0,0.0]]}},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1},{"ty":"tr","a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}}]}]},{"ty":4,"nm":"fault","ind":3,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":0,"k":[120.0,120.0]},"s":{"a":1,"k":[{"t":0.0,"s":[0.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":24.0,"s":[0.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":31.499998,"s":[100.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":78.0,"s":[100.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":108.0,"s":[0.0,100.0],"o":{"x":0.33,"y":1.0},"i":{"x":0.68,"y":1.0}},{"t":120.0,"s":[0.0,100.0],"o":{"x":1.0,"y":1.0}}]},"r":{"a":1,"k":[{"t":0.0,"s":[-45.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":120.0,"s":[-45.0],"o":{"x":1.0,"y":1.0}}]},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"fault","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[200.0,5.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.72156864,0.8392157,0.8235294]},"o":{"a":0,"k":100.0},"r":1}]}],"assets":[]},"tension":{"v":"5.7.0","fr":30.0,"ip":0.0,"op":120.0,"w":240,"h":240,"meta":{"g":"lottiefiles-creator-mcp 1.6.1"},"layers":[{"ty":4,"nm":"modernity","ind":1,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[170.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":42.0,"s":[198.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":78.0,"s":[200.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":102.0,"s":[170.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[170.0,120.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"modernity","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[38.0,38.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.7647059,0.6784314,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"tradition","ind":2,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[70.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":42.0,"s":[42.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":78.0,"s":[40.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":102.0,"s":[70.0,120.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[70.0,120.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":0,"k":[100.0,100.0]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"el","nm":"tradition","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[38.0,38.0]},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]},{"ty":4,"nm":"line","ind":3,"ks":{"a":{"a":0,"k":[0.0,0.0]},"p":{"a":1,"k":[{"t":0.0,"s":[120.0,120.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":42.0,"s":[120.0,120.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":45.0,"s":[120.0,117.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":48.0,"s":[120.0,123.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":51.0,"s":[120.0,118.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":54.0,"s":[120.0,122.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":57.0,"s":[120.0,120.0],"o":{"x":1.0,"y":1.0},"i":{"x":0.0,"y":0.0}},{"t":120.0,"s":[120.0,120.0],"o":{"x":1.0,"y":1.0}}]},"s":{"a":1,"k":[{"t":0.0,"s":[100.0,100.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":42.0,"s":[156.0,60.000004],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":78.0,"s":[160.0,50.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":102.0,"s":[100.0,100.0],"o":{"x":0.42,"y":0.0},"i":{"x":0.58,"y":1.0}},{"t":120.0,"s":[100.0,100.0],"o":{"x":1.0,"y":1.0}}]},"r":{"a":0,"k":0.0},"o":{"a":0,"k":100.0},"sk":{"a":0,"k":0.0},"sa":{"a":0,"k":0.0}},"ao":0,"ip":0.0,"op":120.0,"st":0.0,"sr":1.0,"bm":0,"shapes":[{"ty":"rc","nm":"line","p":{"a":0,"k":[0.0,0.0]},"s":{"a":0,"k":[100.0,5.0]},"r":{"a":0,"k":0.0},"d":1},{"ty":"fl","c":{"a":0,"k":[0.933,0.941,1.0]},"o":{"a":0,"k":100.0},"r":1}]}],"assets":[]}};</script>
+<script>
+/* Voices Rising — thread engine.
+   One system of threads that re-forms in every room. Formations:
+   0 silence · 1 braid · 2 swell · 3 mountains · 4 warp · 5 weave · 6 columns · 7 rings · 8 rise */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- stage configuration (one entry per [data-stage]) ---------- */
+  var C = function (h) { return h; };
+  var STAGES = {
+    hero:     { sh: 0, f: 0, d: 0.00, a: 1.00, amp: 0, pat: 6, c: ['#4a57c8', '#8f9bff', '#e9ecff'], ac: '#ff7a4d', bg: ['#161c5c', '#06081f'], off: [0, -0.3, 1], offM: [0, -0.3, 1] },
+    hush:     { sh: 0.75, f: 0, d: 0.10, a: 0.85, amp: 0, pat: 6, c: ['#3f4bb8', '#7d89ee', '#dfe3ff'], ac: '#ff7a4d', bg: ['#141a55', '#06081f'], off: [0, 0, 1], offM: [0, 0, 1] },
+    before:   { sh: 0, f: 5, d: 0.42, a: 0.80, amp: 0, pat: 6, c: ['#2f43c9', '#4f66ea', '#8ea2ff'], ac: '#f0b54a', bg: ['#16267a', '#070a2a'], off: [3.5, 0, 1], offM: [0, 0.4, 0.62] },
+    naming:   { sh: 0, f: 1, d: 0.50, a: 0.55, amp: 0, pat: 6, c: ['#ff7a4d', '#f0b54a', '#8f9bff'], ac: '#ffffff', bg: ['#2b1a66', '#0a0726'], off: [3.9, 0, 1], offM: [0, 0, 0.7] },
+    d60:      { sh: 0.9, f: 2, d: 0.56, a: 0.55, amp: 0.30, pat: 6, c: ['#f0b54a', '#6fbf8d', '#e9ecff'], ac: '#f0b54a', bg: ['#0f4a40', '#051a16'], off: [0, 0, 1], offM: [0, -0.4, 1] },
+    d70:      { sh: 0.9, f: 2, d: 0.63, a: 0.55, amp: 0.70, pat: 6, c: ['#ff7a4d', '#e23c52', '#f0b54a'], ac: '#ff7a4d', bg: ['#5a1626', '#17060b'], off: [0, 0, 1], offM: [0, -0.4, 1] },
+    d80:      { sh: 0.9, f: 2, d: 0.70, a: 0.55, amp: 1.00, pat: 6, c: ['#8f9bff', '#e9ecff', '#f0b54a'], ac: '#e9ecff', bg: ['#17347a', '#060d28'], off: [0, 0, 1], offM: [0, -0.4, 1] },
+    weight:   { sh: 0.92, f: 3, d: 0.78, a: 0.60, amp: 0, pat: 6, c: ['#7c86a8', '#aab2cf', '#e9ecff'], ac: '#f0b54a', bg: ['#2a2c40', '#090a12'], off: [0, 0, 1], offM: [0, -0.6, 1] },
+    timeline: { sh: 0.85, f: 4, d: 0.84, a: 0.30, amp: 0, pat: 6, c: ['#4f66ea', '#8ea2ff', '#f0b54a'], ac: '#ff7a4d', bg: ['#1a2170', '#070926'], off: [0, 0, 1], offM: [0, 0, 1] },
+    anger:    { sh: 0, f: 5, d: 0.90, a: 0.85, amp: 0, pat: 0, c: ['#b3261e', '#e23c2e', '#ff7a4d'], ac: '#ffd9c9', bg: ['#651612', '#190504'], off: [3.6, 0, 1], offM: [0, 0.6, 0.6] },
+    longing:  { sh: 0, f: 5, d: 0.90, a: 0.85, amp: 0, pat: 1, c: ['#2f43c9', '#4f66ea', '#8ea2ff'], ac: '#e9ecff', bg: ['#1c2c86', '#070b2c'], off: [3.6, 0, 1], offM: [0, 0.6, 0.6] },
+    devotion: { sh: 0, f: 5, d: 0.90, a: 0.85, amp: 0, pat: 2, c: ['#8e2f6c', '#c0508f', '#f08fb4'], ac: '#ffe1ee', bg: ['#571d47', '#170813'], off: [3.6, 0, 1], offM: [0, 0.6, 0.6] },
+    hunger:   { sh: 0, f: 5, d: 0.90, a: 0.85, amp: 0, pat: 3, c: ['#a86a12', '#d9952a', '#f0b54a'], ac: '#fff0cf', bg: ['#5e4410', '#181104'], off: [3.6, 0, 1], offM: [0, 0.6, 0.6] },
+    fracture: { sh: 0, f: 5, d: 0.90, a: 0.85, amp: 0, pat: 4, c: ['#3d6f73', '#6aa3a3', '#b8d6d2'], ac: '#eaf6f4', bg: ['#1f4246', '#081314'], off: [3.6, 0, 1], offM: [0, 0.6, 0.6] },
+    tension:  { sh: 0, f: 5, d: 0.92, a: 0.85, amp: 0, pat: 5, c: ['#5a3cc4', '#8a6bf0', '#f0b54a'], ac: '#fff0cf', bg: ['#33207a', '#0c0724'], off: [3.6, 0, 1], offM: [0, 0.6, 0.6] },
+    thinkers: { sh: 0, f: 6, d: 0.95, a: 0.20, amp: 0, pat: 6, c: ['#6fbf8d', '#f0b54a', '#e9ecff'], ac: '#f0b54a', bg: ['#1b4030', '#07140d'], off: [0, 0, 1], offM: [0, 0, 0.6] },
+    listening:{ sh: 0.5, f: 7, d: 0.97, a: 0.36, amp: 0, pat: 6, c: ['#4f66ea', '#8ea2ff', '#e9ecff'], ac: '#ff7a4d', bg: ['#131f6a', '#060924'], off: [3.4, -0.4, 1], offM: [0, -1.5, 0.7] },
+    rising:   { sh: 0, f: 8, d: 1.00, a: 0.55, amp: 0, pat: 6, c: ['#ff7a4d', '#f0b54a', '#fff3d6'], ac: '#ffffff', bg: ['#8a3f14', '#260d06'], off: [0, 0, 1], offM: [0, 0, 0.8] },
+    colophon: { sh: 0, f: 8, d: 1.00, a: 0.16, amp: 0, pat: 6, c: ['#ff7a4d', '#f0b54a', '#fff3d6'], ac: '#ffffff', bg: ['#3a1c12', '#120705'], off: [0, 0, 1], offM: [0, 0, 0.8] }
+  };
+
+  var stageEls = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
+  var stageCfg = stageEls.map(function (el) { return STAGES[el.getAttribute('data-stage')] || STAGES.hush; });
+
+  /* ---------- DOM-side scroll state (runs with or without WebGL) ---------- */
+  var roomLinks = Array.prototype.slice.call(document.querySelectorAll('[data-roomlink]'));
+  var rooms = roomLinks.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var tl = document.querySelector('.tl');
+  var tlItems = tl ? Array.prototype.slice.call(tl.querySelectorAll('li')) : [];
+  var targetPos = 0, pos = 0;
+
+  function readScroll() {
+    var vh = window.innerHeight, c = vh * 0.5, Z = vh * 0.38, sum = 0, i;
+    for (i = 1; i < stageEls.length; i++) {
+      var b = stageEls[i].getBoundingClientRect().top;
+      var w = (c - (b - Z)) / (2 * Z);
+      sum += w < 0 ? 0 : w > 1 ? 1 : w;
+    }
+    targetPos = sum;
+    var cur = 0;
+    for (i = 0; i < rooms.length; i++) { if (rooms[i] && rooms[i].getBoundingClientRect().top <= c) cur = i; }
+    for (i = 0; i < roomLinks.length; i++) {
+      if (i === cur) roomLinks[i].setAttribute('aria-current', 'true'); else roomLinks[i].removeAttribute('aria-current');
+    }
+    if (tl) {
+      var r = tl.getBoundingClientRect();
+      var p = (c - r.top) / r.height; p = p < 0 ? 0 : p > 1 ? 1 : p;
+      tl.style.setProperty('--p', p.toFixed(4));
+      for (i = 0; i < tlItems.length; i++) tlItems[i].classList.toggle('on', tlItems[i].getBoundingClientRect().top < c + 20);
+    }
+  }
+
+  /* ---------- reveals ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-split]'), function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var o = document.createElement('span'); o.className = 'w'; o.setAttribute('aria-hidden', 'true');
+      var n = document.createElement('span'); n.textContent = w; n.style.setProperty('--i', i);
+      o.appendChild(n); el.appendChild(o); el.appendChild(document.createTextNode(' '));
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-split], .unroll'), function (el) { io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-split], .unroll'), function (el) { el.classList.add('seen'); });
+  }
+
+  /* ---------- hover / focus links into the scene ---------- */
+  var peak = -1, peakAmtT = 0, peakAmt = 0, strand = -1, strandAmtT = 0, strandAmt = 0;
+  function bindSel(sel, attr, on, off) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+      var n = parseFloat(el.getAttribute(attr));
+      var parent = el.parentNode;
+      function enter() { on(n); Array.prototype.forEach.call(parent.children, function (s) { s.classList.toggle('sel', s === el); }); parent.classList.add('has-sel'); }
+      function leave() { off(); parent.classList.remove('has-sel'); Array.prototype.forEach.call(parent.children, function (s) { s.classList.remove('sel'); }); }
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') enter(); });
+      el.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') leave(); });
+      el.addEventListener('focus', enter); el.addEventListener('blur', leave);
+      el.addEventListener('click', function () { if (el.classList.contains('sel') && window.matchMedia('(hover: none)').matches) { leave(); el.blur(); } else enter(); });
+    });
+  }
+  bindSel('[data-peak]', 'data-peak', function (n) { peak = n; peakAmtT = 1; }, function () { peakAmtT = 0; });
+  bindSel('[data-strand]', 'data-strand', function (n) { strand = n; strandAmtT = 1; }, function () { strandAmtT = 0; });
+
+  /* ---------- motion toggle ---------- */
+  var paused = reduce;
+  var btn = document.getElementById('motion');
+  function paintBtn() { if (btn) { btn.textContent = paused ? 'Play motion' : 'Pause motion'; btn.setAttribute('aria-pressed', paused ? 'true' : 'false'); } }
+  if (btn) btn.addEventListener('click', function () { paused = !paused; paintBtn(); syncEmblems(); });
+  paintBtn();
+
+  /* ---------- feeling emblems: Lottie loops made in LottieFiles Creator ---------- */
+  var emblems = [];
+  function syncEmblems() { emblems.forEach(function (m) { if (m.vis && !paused) m.a.play(); else m.a.pause(); }); }
+  if (window.lottie && window.VR_EMBLEMS) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-emblem]'), function (el) {
+      var data = window.VR_EMBLEMS[el.getAttribute('data-emblem')];
+      if (!data) return;
+      var a = window.lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, animationData: data });
+      a.goToAndStop(reduce ? 60 : 0, true);
+      emblems.push({ el: el, a: a, vis: false });
+    });
+    if ('IntersectionObserver' in window) {
+      var eo = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { emblems.forEach(function (m) { if (m.el === e.target) m.vis = e.isIntersecting; }); });
+        syncEmblems();
+      }, { threshold: 0.2 });
+      emblems.forEach(function (m) { eo.observe(m.el); });
+    }
+  }
+
+  /* ---------- WebGL ---------- */
+  var canvas = document.getElementById('gl');
+  var THREE = window.THREE;
+  var gl = null;
+  if (THREE && THREE.ColorManagement) THREE.ColorManagement.enabled = false;   /* palette hex values are used exactly as written */
+  if (THREE && canvas) {
+    try { gl = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
+  }
+  if (!gl) {
+    root.classList.add('no-gl');
+    readScroll();
+    window.addEventListener('scroll', readScroll, { passive: true });
+    window.addEventListener('resize', readScroll);
+    root.classList.add('ready');
+    return;
+  }
+
+  var small = Math.min(window.innerWidth, window.innerHeight) < 600;
+  var N = small ? 140 : 230, S = small ? 96 : 140;
+  var dpr = Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2);
+  gl.setPixelRatio(dpr);
+  var scene = new THREE.Scene();
+  var cam = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
+  cam.position.set(0, 0, 12);
+
+  /* background */
+  var bgMat = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: { uA: { value: new THREE.Color('#161c5c') }, uB: { value: new THREE.Color('#06081f') }, uGlow: { value: new THREE.Vector2(0.5, 0.5) }, uAsp: { value: 1 }, uTime: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.999, 1.0); }',
+    fragmentShader: [
+      'uniform vec3 uA; uniform vec3 uB; uniform vec2 uGlow; uniform float uAsp; uniform float uTime; varying vec2 vUv;',
+      'float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }',
+      'void main(){',
+      '  vec2 d = (vUv - uGlow) * vec2(uAsp, 1.0);',
+      '  float r = smoothstep(0.0, 1.05, length(d) * 1.15);',
+      '  vec3 c = mix(uA, uB, r);',
+      '  c *= 0.975 + 0.025 * sin(vUv.y * 1400.0);',            /* faint weave of the ground cloth */
+      '  c += (h(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) * 0.03;',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'].join('\n')
+  });
+  var bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+  bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
+
+  /* threads */
+  var VPT = (S + 1) * 2, total = N * VPT;
+  var aD = new Float32Array(total * 4), aV = new Float32Array(total), aP = new Float32Array(total * 3);
+  var idx = new Uint32Array(N * S * 6);
+  var rank = []; for (var k = 0; k < N; k++) rank.push(k);
+  for (k = N - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var tmp = rank[k]; rank[k] = rank[j]; rank[j] = tmp; }
+  var o = 0, q = 0;
+  for (k = 0; k < N; k++) {
+    var hero = k === 0;
+    var ii = hero ? 0.5 : k / (N - 1);
+    var seed = hero ? 0.37 : Math.random();
+    var vis = hero ? -1 : 0.05 + 0.9 * (rank[k] / N);
+    for (var s = 0; s <= S; s++) {
+      for (var side = -1; side <= 1; side += 2) {
+        aD[o * 4] = s / S; aD[o * 4 + 1] = ii; aD[o * 4 + 2] = side; aD[o * 4 + 3] = seed; aV[o] = vis; o++;
+      }
+      if (s < S) { var b0 = k * VPT + s * 2; idx[q++] = b0; idx[q++] = b0 + 1; idx[q++] = b0 + 2; idx[q++] = b0 + 1; idx[q++] = b0 + 3; idx[q++] = b0 + 2; }
+    }
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(aP, 3));
+  geo.setAttribute('aD', new THREE.BufferAttribute(aD, 4));
+  geo.setAttribute('aV', new THREE.BufferAttribute(aV, 1));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+
+  var U = {
+    uTime: { value: 0 }, uFA: { value: 0 }, uFB: { value: 0 }, uMix: { value: 0 },
+    uDensity: { value: 0 }, uAlpha: { value: 1 }, uWidth: { value: 2.4 * dpr }, uAmp: { value: 0 },
+    uPeak: { value: -1 }, uPeakAmt: { value: 0 }, uPeakX: { value: 0 }, uStrand: { value: -1 }, uStrandAmt: { value: 0 },
+    uShade: { value: 0 }, uN: { value: N }, uDraw: { value: reduce ? 1 : 0 }, uFit: { value: 1 }, uMouseAmt: { value: 0 },
+    uOA: { value: new THREE.Vector3(0, 0, 1) }, uOB: { value: new THREE.Vector3(0, 0, 1) },
+    uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uAcc: { value: new THREE.Color() },
+    uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(99, 99) },
+    uPatA: { value: 6 }, uPatB: { value: 6 }, uPatMix: { value: 0 }, uResist: { value: new THREE.Color('#eef0ff') }
+  };
+
+  var VERT = [
+    'attribute vec4 aD; attribute float aV;',
+    'uniform float uTime,uFA,uFB,uMix,uDensity,uAlpha,uWidth,uAmp,uPeak,uPeakAmt,uPeakX,uStrand,uStrandAmt,uN,uDraw,uFit,uMouseAmt,uShade;',
+    'uniform vec3 uOA,uOB,uC1,uC2,uC3,uAcc; uniform vec2 uRes,uMouse;',
+    'varying float vSide,vA,vWeave,vWeft; varying vec3 vCol; varying vec2 vUv;',
+    'const float PI = 3.14159265;',
+
+    /* 0 — silence: slack, drooping lines */
+    'vec3 fSilence(float i,float t,float s){',
+    '  float x = mix(-12.0,12.0,t);',
+    '  float y = (i-0.5)*6.6 + (s-0.5)*0.6;',
+    '  y += -sin(PI*t)*(0.45+s*1.2) + 0.10*sin(uTime*0.22 + s*40.0 + t*3.0);',
+    '  return vec3(x, y, (s-0.5)*5.0);',
+    '}',
+    /* 1 — braid: seven strands plaited round one axis */
+    'float strandOf(float i){ return floor(i*6.999); }',
+    'vec3 fBraid(float i,float t,float s){',
+    '  float g = strandOf(i); float ph = g/7.0*2.0*PI;',
+    '  float y = mix(-7.5,7.5,t);',
+    '  float th = y*1.05 + uTime*0.16;',
+    '  float cx = 1.35*sin(th+ph), cz = 0.75*sin(2.0*(th+ph));',
+    '  float a = s*43.98 + y*2.4; float r = 0.07 + 0.17*fract(s*13.7);',
+    '  return vec3(cx + r*cos(a), y, cz + r*sin(a));',
+    '}',
+    'vec3 rows(float i,float t){ return vec3(mix(-12.5,12.5,t)*uFit, 0.0, mix(-9.0,5.0,i)); }',
+    /* 2 — swell: a sea whose waves grow with the decades */
+    'vec3 fSwell(float i,float t,float s){',
+    '  vec3 p = rows(i,t);',
+    '  float amp = 0.10 + 1.25*uAmp;',
+    '  float h = amp*(0.6*sin(p.x*0.9 - uTime*0.7 + p.z*0.6) + 0.4*sin(p.x*0.37 + uTime*0.45 - p.z*1.1));',
+    '  h += uAmp*uAmp*0.9*exp(-pow(p.x*0.22 - 0.4, 2.0))*sin(p.z*0.8 - uTime*0.9);',
+    '  p.y = -2.3 + h;',
+    '  return p;',
+    '}',
+    /* 3 — mountains: six peaks, rigid */
+    'vec3 fMount(float i,float t,float s){',
+    '  vec3 p = rows(i,t); float h = 0.0;',
+    '  for(int k=0;k<6;k++){',
+    '    float fk = float(k);',
+    '    float cx = (-8.2 + fk*3.28)*uFit;',
+    '    float cz = -2.5 + 2.6*sin(fk*2.4);',
+    '    float H = 2.7 + 1.2*sin(fk*1.7+1.0);',
+    '    H *= 1.0 + 0.5*uPeakAmt*(1.0 - step(0.5, abs(uPeak-fk)));',
+    '    float dx = (p.x-cx)/uFit, dz = p.z-cz;',
+    '    h += H*exp(-(dx*dx)/1.25 - (dz*dz)/8.0);',
+    '  }',
+    '  h += 0.16*sin(p.x*2.3+p.z*1.7) + 0.09*sin(p.x*5.1 - p.z*0.7);',
+    '  p.y = -2.7 + h;',
+    '  return p;',
+    '}',
+    /* 4 — warp: a strung loom, taut */
+    'vec3 fWarp(float i,float t,float s){',
+    '  float x = (i-0.5)*18.0*uFit;',
+    '  float vib = sin(PI*t*(2.0+floor(s*4.0)))*0.03*sin(uTime*(2.0+s*3.0)+s*30.0);',
+    '  return vec3(x+vib, mix(-7.5,7.5,t), (s-0.5)*1.4);',
+    '}',
+    /* 5 — weave: warp and weft, a cloth in moving air */
+    'vec2 clothUV(float i,float t){',
+    '  float k = floor(i*(uN-1.0)+0.5); float hf = floor(uN*0.5);',
+    '  float u = (mod(k,hf)+0.5)/hf;',
+    '  return mix(vec2(u,t), vec2(t,u), step(hf,k));',
+    '}',
+    'vec3 fWeave(float i,float t,float s){',
+    '  vec2 c = clothUV(i,t);',
+    '  vec3 p = vec3((c.x-0.5)*6.4, (c.y-0.5)*6.4, 0.0);',
+    '  float hang = 1.0 - c.y;',
+    '  p.z = (0.5*sin(p.x*0.7 + uTime*0.5)*cos(p.y*0.6 - uTime*0.35) + 0.22*sin(p.y*1.3 + uTime*0.6))*(0.35+0.65*hang);',
+    '  float ca = cos(-0.42), sa = sin(-0.42);',
+    '  p.xz = vec2(p.x*ca - p.z*sa, p.x*sa + p.z*ca);',
+    '  float cb = cos(0.16), sb = sin(0.16);',
+    '  p.yz = vec2(p.y*cb - p.z*sb, p.y*sb + p.z*cb);',
+    '  return p;',
+    '}',
+    /* 6 — columns: four string-art pillars */
+    'vec3 fColumns(float i,float t,float s){',
+    '  float g = floor(i*3.999);',
+    '  float a0 = s*31.4 + uTime*0.07*(mod(g,2.0)*2.0-1.0);',
+    '  vec3 p0 = vec3(cos(a0), -5.0, sin(a0));',
+    '  vec3 p1 = vec3(cos(a0+2.3), 5.0, sin(a0+2.3));',
+    '  vec3 p = mix(p0,p1,t); p.xz *= 1.2;',
+    '  p.x += (g-1.5)*4.3*uFit;',
+    '  return p;',
+    '}',
+    /* 7 — rings: a voice travelling outward */
+    'vec3 fRings(float i,float t,float s){',
+    '  float r = 0.25 + i*7.5; float a = t*2.0*PI + s*6.283;',
+    '  float rip = 0.42*sin(r*2.2 - uTime*1.5)*exp(-r*0.13);',
+    '  vec3 p = vec3(r*cos(a), rip, r*sin(a));',
+    '  float c = cos(1.12), sn = sin(1.12);',
+    '  p.yz = vec2(p.y*c - p.z*sn, p.y*sn + p.z*c);',
+    '  return p;',
+    '}',
+    /* 8 — rise: every thread climbing and fanning out */
+    'vec3 fRise(float i,float t,float s){',
+    '  float y = mix(-7.5,8.5,t); float up = t*t;',
+    '  float part = sign(i-0.5)*(1.0-abs(i-0.5)*2.0)*3.3*exp(-pow((y-0.1)/2.7, 2.0));',
+    '  float x = (i-0.5)*5.0*(1.0+up*2.6) + part + sin(y*0.9 - uTime*1.2 + s*30.0)*(0.06+0.5*up);',
+    '  float z = (s-0.5)*3.0 + cos(y*0.7 - uTime*1.0 + s*17.0)*(0.1+0.7*up);',
+    '  return vec3(x,y,z);',
+    '}',
+    'vec3 form(float k,float i,float t,float s){',
+    '  if(k<0.5) return fSilence(i,t,s);',
+    '  if(k<1.5) return fBraid(i,t,s);',
+    '  if(k<2.5) return fSwell(i,t,s);',
+    '  if(k<3.5) return fMount(i,t,s);',
+    '  if(k<4.5) return fWarp(i,t,s);',
+    '  if(k<5.5) return fWeave(i,t,s);',
+    '  if(k<6.5) return fColumns(i,t,s);',
+    '  if(k<7.5) return fRings(i,t,s);',
+    '  return fRise(i,t,s);',
+    '}',
+    'vec3 P(float i,float t,float s,float m){',
+    '  vec3 a = form(uFA,i,t,s)*uOA.z + vec3(uOA.xy,0.0);',
+    '  vec3 b = form(uFB,i,t,s)*uOB.z + vec3(uOB.xy,0.0);',
+    '  vec3 p = mix(a,b,m);',
+    '  p.z += sin(PI*m)*(s-0.5)*4.0;',                       /* travel on an arc, never a straight line */
+    '  p.x += sin(PI*m)*sin(t*PI*2.0+s*20.0)*0.5;',
+    '  return p;',
+    '}',
+    'float is(float a,float b){ return 1.0 - step(0.5, abs(a-b)); }',
+    'void main(){',
+    '  float t = aD.x, i = aD.y, side = aD.z, s = aD.w;',
+    '  float hero = step(aV,-0.5);',
+    '  float m = smoothstep(s*0.35, 0.65+s*0.35, uMix);',     /* staggered departure, thread by thread */
+    '  float e = t<0.5 ? 0.006 : -0.006;',
+    '  vec3 p = P(i,t,s,m), q = P(i,t+e,s,m);',
+    '  vec2 dm = p.xy - uMouse; float f = exp(-dot(dm,dm)/1.8)*uMouseAmt;',
+    '  vec2 push = normalize(dm+vec2(1e-4))*f*0.45; p.xy += push; q.xy += push; p.z += f*0.6; q.z += f*0.6;',
+    '  vec4 cp = projectionMatrix*modelViewMatrix*vec4(p,1.0);',
+    '  vec4 cq = projectionMatrix*modelViewMatrix*vec4(q,1.0);',
+    '  vec2 sp = cp.xy/cp.w*uRes, sq = cq.xy/cq.w*uRes;',
+    '  vec2 dir = normalize((sq-sp)*sign(e)+vec2(1e-5));',
+    '  vec2 nrm = vec2(-dir.y, dir.x);',
+    '  float wpx = uWidth*(1.0+hero*1.6)*clamp(13.0/cp.w, 0.5, 1.9);',
+    '  cp.xy += nrm*side*wpx*2.0/uRes*cp.w;',
+    '  gl_Position = cp;',
+    '  float wBr = is(uFA,1.0)*(1.0-m) + is(uFB,1.0)*m;',
+    '  float wMt = is(uFA,3.0)*(1.0-m) + is(uFB,3.0)*m;',
+    '  float wRg = is(uFA,7.0)*(1.0-m) + is(uFB,7.0)*m;',
+    '  vWeave = is(uFA,5.0)*(1.0-m) + is(uFB,5.0)*m;',
+    '  vUv = clothUV(i,t);',
+    '  vWeft = step(floor(uN*0.5), floor(i*(uN-1.0)+0.5));',
+    '  float g = strandOf(i);',
+    '  float s2 = mix(fract(s*7.31), g/6.0, wBr);',
+    '  vec3 col = s2<0.5 ? mix(uC1,uC2,s2*2.0) : mix(uC2,uC3,(s2-0.5)*2.0);',
+    '  col = mix(col, uAcc, hero);',
+    '  float vis = hero*smoothstep(uDraw+0.001, uDraw-0.04, t) + (1.0-hero)*(1.0 - smoothstep(uDensity-0.04, uDensity+0.04, aV));',
+    '  float ends = mix(smoothstep(0.0,0.05,t)*smoothstep(1.0,0.95,t), 1.0, wRg);',
+    '  float a = uAlpha*vis*ends*clamp(1.5 - cp.w/20.0, 0.22, 1.0)*(1.0+hero*0.8);',
+    '  float sel = is(uStrand,g);',
+    '  a *= mix(1.0, mix(0.16, 1.9, sel), uStrandAmt*wBr);',
+    '  col = mix(col, mix(col, vec3(1.0), 0.35), sel*uStrandAmt*wBr);',
+    '  float hi = exp(-pow(p.x-uPeakX, 2.0)/1.6)*uPeakAmt*wMt;',
+    '  col = mix(col, uAcc, hi); a *= 1.0 + hi*2.4 - 0.55*uPeakAmt*wMt*(1.0-hi);',
+    '  float shade = mix(0.13, 1.0, smoothstep(-0.38, 0.22, cp.x/cp.w));',
+    '  a *= mix(1.0, max(shade, min(1.0, hi*1.4)), uShade);',
+    '  vCol = col; vA = a; vSide = side;',
+    '}'
+  ].join('\n');
+
+  var FRAG = [
+    'uniform float uPatA,uPatB,uPatMix,uN; uniform vec3 uResist;',
+    'varying float vSide,vA,vWeave,vWeft; varying vec3 vCol; varying vec2 vUv;',
+    'const float PI = 3.14159265;',
+    'float bar(float x){ return step(0.5, fract(x)); }',
+    /* resist-dye motifs, one per feeling */
+    'float pat(float id, vec2 uv){',
+    '  vec2 c = uv*2.0-1.0;',
+    '  if(id<0.5){ return max(bar(uv.x*7.0+0.25), step(0.47,abs(fract(uv.y*2.0+0.25)-0.5))*0.9); }',                       /* bars */
+    '  if(id<1.5){ return bar(length(c)*4.6 - 0.05); }',                                                                    /* rings round a self */
+    '  if(id<2.5){ float d = length(fract(uv*3.0)-0.5); return step(d,0.40)-step(d,0.27)+step(d,0.11); }',                 /* calabash and seed */
+    '  if(id<3.5){ float st = (floor(uv.x*6.0)+1.0)/6.0; return step(uv.y, st)*(0.25+0.75*bar(uv.y*14.0)); }',             /* stairs */
+    '  if(id<4.5){ float fault = c.x + c.y*0.55 + 0.08*sin(c.y*9.0); vec2 u2 = uv + step(0.0,fault)*vec2(0.09,0.13);',
+    '    float ch = abs(bar(u2.x*4.0) - bar(u2.y*4.0)); return ch*smoothstep(0.0,0.07,abs(fault)); }',                      /* a broken check */
+    '  if(id<5.5){ float zig = bar(uv.y*8.0 + abs(fract(uv.x*4.0)-0.5)*2.0); float lin = bar(uv.y*8.0);',
+    '    return mix(zig, lin, smoothstep(0.42,0.58,uv.x)); }',                                                              /* chevron meets rule */
+    '  vec2 gcell = fract(uv*4.0)-0.5; float d = max(abs(gcell.x),abs(gcell.y));',
+    '  return max(step(d,0.42)-step(d,0.33), step(length(gcell),0.16));',                                                  /* adire squares and dots */
+    '}',
+    'void main(){',
+    '  float edge = 1.0 - abs(vSide);',
+    '  float a = edge*edge*(3.0-2.0*edge);',
+    '  vec3 col = vCol; float al = vA*a;',
+    '  if(vWeave > 0.01){',
+    '    float pa = mix(pat(uPatA,vUv), pat(uPatB,vUv), uPatMix);',
+    '    float hf = floor(uN*0.5);',
+    '    float over = step(0.0, sin(PI*hf*vUv.x)*sin(PI*hf*vUv.y)*(vWeft*2.0-1.0));',
+    '    vec3 wc = mix(vCol*0.7, uResist, pa)*mix(0.5,1.0,over);',
+    '    col = mix(col, wc, vWeave);',
+    '    al *= mix(1.0, 0.42+0.85*pa, vWeave);',
+    '  }',
+    '  gl_FragColor = vec4(col, al);',
+    '}'
+  ].join('\n');
+
+  var mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  var threads = new THREE.Mesh(geo, mat); threads.frustumCulled = false; scene.add(threads);
+
+  /* dust — the ambient layer */
+  var DN = small ? 260 : 520, dp = new Float32Array(DN * 3), ds = new Float32Array(DN);
+  for (k = 0; k < DN; k++) { dp[k * 3] = (Math.random() - 0.5) * 26; dp[k * 3 + 1] = (Math.random() - 0.5) * 16; dp[k * 3 + 2] = (Math.random() - 0.5) * 12 - 1; ds[k] = Math.random(); }
+  var dgeo = new THREE.BufferGeometry();
+  dgeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  dgeo.setAttribute('aS', new THREE.BufferAttribute(ds, 1));
+  var dmat = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: U.uTime, uCol: U.uC3, uDpr: { value: dpr }, uAmt: { value: 0.3 } },
+    vertexShader: 'attribute float aS; uniform float uTime,uDpr; varying float vS; void main(){ vec3 p = position; p.y = mod(p.y + uTime*(0.06+aS*0.16) + 8.0, 16.0) - 8.0; p.x += sin(uTime*0.2+aS*30.0)*0.35; vec4 mv = modelViewMatrix*vec4(p,1.0); gl_Position = projectionMatrix*mv; gl_PointSize = (1.2+aS*2.6)*uDpr*(12.0/-mv.z); vS = aS; }',
+    fragmentShader: 'uniform vec3 uCol; uniform float uAmt; varying float vS; void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d); gl_FragColor = vec4(uCol, a*a*uAmt*(0.3+0.7*vS)); }'
+  });
+  var dust = new THREE.Points(dgeo, dmat); dust.frustumCulled = false; scene.add(dust);
+
+  /* ---------- sizing ---------- */
+  var asp = 1, halfH = Math.tan(20 * Math.PI / 180) * 12, narrow = false;
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    gl.setSize(w, h, false);
+    asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix();
+    U.uRes.value.set(w * dpr, h * dpr);
+    U.uFit.value = Math.max(0.42, Math.min(1, asp / 1.75));
+    bgMat.uniforms.uAsp.value = asp;
+    narrow = w < 900;
+    readScroll();
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', readScroll, { passive: true });
+
+  /* ---------- pointer ---------- */
+  var mT = new THREE.Vector2(99, 99), mAmtT = 0, mAmt = 0;
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    mT.set((e.clientX / window.innerWidth * 2 - 1) * halfH * asp, -(e.clientY / window.innerHeight * 2 - 1) * halfH); mAmtT = 1;
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { mAmtT = 0; });
+
+  /* ---------- frame ---------- */
+  var cA = new THREE.Color(), cB = new THREE.Color();
+  function lerpCol(target, a, b, m) { cA.set(a); cB.set(b); target.copy(cA).lerp(cB, m); }
+  function ease(x) { return x * x * (3 - 2 * x); }
+  var time = 0, life = 0, last = performance.now(), visible = true;
+  document.addEventListener('visibilitychange', function () { visible = !document.hidden; last = performance.now(); if (visible) requestAnimationFrame(frame); });
+
+  function frame(now) {
+    if (!visible) return;
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    tick(dt);
+    requestAnimationFrame(frame);
+  }
+  function tick(dt) {
+    life += dt;
+    if (!paused) time += dt;
+    var k = 1 - Math.exp(-dt * 4.2);
+    pos += (targetPos - pos) * k;
+    if (Math.abs(targetPos - pos) < 0.0004) pos = targetPos;
+    var n = stageCfg.length - 1;
+    var ia = Math.max(0, Math.min(n, Math.floor(pos))), ib = Math.min(n, ia + 1);
+    var m = ease(Math.max(0, Math.min(1, pos - ia)));
+    var A = stageCfg[ia], B = stageCfg[ib];
+    U.uTime.value = time; bgMat.uniforms.uTime.value = time;
+    U.uFA.value = A.f; U.uFB.value = B.f; U.uMix.value = m;
+    U.uPatA.value = A.pat; U.uPatB.value = B.pat; U.uPatMix.value = m;
+    var dim = narrow ? 0.8 : 1;
+    U.uDensity.value = A.d + (B.d - A.d) * m;
+    U.uAlpha.value = (A.a + (B.a - A.a) * m) * dim;
+    U.uAmp.value = A.amp + (B.amp - A.amp) * m;
+    U.uShade.value = narrow ? 0 : A.sh + (B.sh - A.sh) * m;
+    var oa = narrow ? A.offM : A.off, ob = narrow ? B.offM : B.off;
+    var sx = narrow ? 1 : Math.min(1, asp / 1.75);
+    U.uOA.value.set(oa[0] * sx, oa[1], oa[2]); U.uOB.value.set(ob[0] * sx, ob[1], ob[2]);
+    lerpCol(U.uC1.value, A.c[0], B.c[0], m); lerpCol(U.uC2.value, A.c[1], B.c[1], m); lerpCol(U.uC3.value, A.c[2], B.c[2], m);
+    lerpCol(U.uAcc.value, A.ac, B.ac, m);
+    lerpCol(bgMat.uniforms.uA.value, A.bg[0], B.bg[0], m); lerpCol(bgMat.uniforms.uB.value, A.bg[1], B.bg[1], m);
+    var gx = (oa[0] + (ob[0] - oa[0]) * m) * sx;
+    bgMat.uniforms.uGlow.value.set(0.5 + gx / (2 * halfH * asp) * 0.8, 0.5);
+    /* load moment: the first thread is drawn across the dark */
+    if (!reduce) { var d = Math.min(1, (life - 0.25) / 1.9); d = d < 0 ? 0 : d; U.uDraw.value = 1.04 * (1 - Math.pow(1 - d, 3)); } else U.uDraw.value = 1.04;
+    /* pointer + selections */
+    var km = 1 - Math.exp(-dt * 7);
+    U.uMouse.value.lerp(mT, km); mAmt += (mAmtT - mAmt) * km; U.uMouseAmt.value = mAmt;
+    peakAmt += (peakAmtT - peakAmt) * km; U.uPeak.value = peak; U.uPeakAmt.value = peakAmt;
+    U.uPeakX.value = (-8.2 + peak * 3.28) * U.uFit.value;
+    strandAmt += (strandAmtT - strandAmt) * km; U.uStrand.value = strand; U.uStrandAmt.value = strandAmt;
+    /* slow breathing of the whole scene (ambient, well under 15% amplitude) */
+    cam.position.x = Math.sin(time * 0.11) * 0.22; cam.position.y = Math.cos(time * 0.09) * 0.14; cam.lookAt(0, 0, 0);
+    gl.render(scene, cam);
+  }
+  window.__vrStep = function (n) { for (var i = 0; i < (n || 1); i++) tick(1 / 60); };
+  resize();
+  pos = targetPos;
+  root.classList.add('ready');
+  requestAnimationFrame(frame);
+})();
+</script>
