@@ -1021,8 +1021,8 @@ footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env
   var asp = 1, halfH = Math.tan(20 * Math.PI / 180) * 12, narrow = false;
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
-    /* never draw more than about 2.6 million pixels, and step down further if the frame rate asks for it */
-    dpr = Math.max(0.7, Math.min(baseDpr * quality, Math.sqrt(2600000 / (w * h))));
+    /* never draw more than about 3.6 million pixels, and step down further if the frame rate asks for it */
+    dpr = Math.max(0.7, Math.min(baseDpr * quality, Math.sqrt(3600000 / (w * h))));
     gl.setPixelRatio(dpr);
     U.uWidth.value = 2.4 * dpr; dmat.uniforms.uDpr.value = dpr;
     gl.setSize(w, h, false);
@@ -1054,9 +1054,10 @@ footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env
   function frame(now) {
     if (!visible) return;
     var raw = Math.min(0.25, (now - last) / 1000); last = now;
-    /* watch the frame rate; if the device cannot keep up, draw fewer pixels instead of slowing down */
+    /* watch the frame rate; below about 24 a second the device cannot keep up, so draw fewer pixels.
+       A steady 30 is a browser power-saving cap, which fewer pixels would not lift, so it is left alone. */
     if (raw < 0.2) { ft = ft * 0.92 + raw * 0.08; frames++; }   /* longer gaps are a throttled or hidden tab, not a slow device */
-    if (frames > 80 && frames % 45 === 0 && ft > 1 / 42 && quality > 0.4) {
+    if (frames > 80 && frames % 45 === 0 && ft > 1 / 24 && quality > 0.4) {
       quality *= 0.78; if (quality < 0.62) dust.visible = false;
       resize(); ft = 1 / 60;
     }
