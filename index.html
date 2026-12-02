@@ -54,7 +54,7 @@ main,footer{position:relative;z-index:1}
 .top .mark{margin-left:clamp(4px,4.2vw,72px);text-decoration:none;font-weight:700;font-stretch:80%;letter-spacing:.01em}
 .top .mark span{font-weight:300;color:var(--resist-dim);margin-left:.5em}
 .top .tools{display:flex;gap:.6rem;align-items:center;margin-right:clamp(4px,4.2vw,72px)}
-.pill{font:500 .82rem/1 var(--display);color:var(--resist);background:var(--veil);border:1px solid var(--hair);border-radius:99px;padding:.55rem .9rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:border-color var(--quick) var(--ease-std),background var(--quick) var(--ease-std)}
+.pill{font:500 .82rem/1 var(--display);color:var(--resist);background:rgba(8,10,38,.82);border:1px solid var(--hair);border-radius:99px;padding:.55rem .9rem;cursor:pointer;transition:border-color var(--quick) var(--ease-std),background var(--quick) var(--ease-std)}
 .pill:hover{border-color:var(--resist)}
 .menu{position:relative;display:none}
 .menu summary{list-style:none}
@@ -95,9 +95,9 @@ h2{font-size:clamp(2.5rem,6.4vw,5.25rem);letter-spacing:-.02em;font-weight:700;f
 @media (max-width:899px){
   .room:not(.hero):not(.colophon){padding-top:52vh;padding-top:52svh}
   .room:not(.hero):not(.colophon) .col{position:relative}
-  .room:not(.hero):not(.colophon) .col::before{content:"";position:absolute;inset:-1.4rem -.75rem;z-index:-1;border-radius:18px;background:rgba(7,8,28,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .room:not(.hero):not(.colophon) .col::before{content:"";position:absolute;inset:-1.4rem -.75rem;z-index:-1;border-radius:18px;background:rgba(7,8,28,.8)}
   .room .col .col::before{display:none}
-  .person{padding:.75rem;border-radius:16px;background:rgba(7,8,28,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .person{padding:.75rem;border-radius:16px;background:rgba(7,8,28,.8)}
   .room.hero h1{font-size:clamp(4.4rem,25vw,11rem)}
 }
 /* heading words rise out of a slit, once */
@@ -730,7 +730,7 @@ footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env
   var gl = null;
   if (THREE && THREE.ColorManagement) THREE.ColorManagement.enabled = false;   /* palette hex values are used exactly as written */
   if (THREE && canvas) {
-    try { gl = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
+    try { gl = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
   }
   if (!gl) {
     root.classList.add('no-gl');
@@ -743,7 +743,7 @@ footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env
 
   var small = Math.min(window.innerWidth, window.innerHeight) < 600;
   var N = small ? 140 : 230, S = small ? 96 : 140;
-  var dpr = Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2);
+  var baseDpr = Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2), quality = 1, dpr = baseDpr;
   gl.setPixelRatio(dpr);
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
@@ -1021,6 +1021,10 @@ footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env
   var asp = 1, halfH = Math.tan(20 * Math.PI / 180) * 12, narrow = false;
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
+    /* never draw more than about 2.6 million pixels, and step down further if the frame rate asks for it */
+    dpr = Math.max(0.7, Math.min(baseDpr * quality, Math.sqrt(2600000 / (w * h))));
+    gl.setPixelRatio(dpr);
+    U.uWidth.value = 2.4 * dpr; dmat.uniforms.uDpr.value = dpr;
     gl.setSize(w, h, false);
     asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix();
     U.uRes.value.set(w * dpr, h * dpr);
@@ -1044,13 +1048,19 @@ footer{padding:2.2rem max(16px,env(safe-area-inset-right,0px)) 3rem max(16px,env
   var cA = new THREE.Color(), cB = new THREE.Color();
   function lerpCol(target, a, b, m) { cA.set(a); cB.set(b); target.copy(cA).lerp(cB, m); }
   function ease(x) { return x * x * (3 - 2 * x); }
-  var time = 0, life = 0, last = performance.now(), visible = true;
+  var time = 0, life = 0, last = performance.now(), visible = true, ft = 1 / 60, frames = 0;
   document.addEventListener('visibilitychange', function () { visible = !document.hidden; last = performance.now(); if (visible) requestAnimationFrame(frame); });
 
   function frame(now) {
     if (!visible) return;
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
-    tick(dt);
+    var raw = Math.min(0.25, (now - last) / 1000); last = now;
+    /* watch the frame rate; if the device cannot keep up, draw fewer pixels instead of slowing down */
+    if (raw < 0.2) { ft = ft * 0.92 + raw * 0.08; frames++; }   /* longer gaps are a throttled or hidden tab, not a slow device */
+    if (frames > 80 && frames % 45 === 0 && ft > 1 / 42 && quality > 0.4) {
+      quality *= 0.78; if (quality < 0.62) dust.visible = false;
+      resize(); ft = 1 / 60;
+    }
+    tick(Math.min(0.1, raw));
     requestAnimationFrame(frame);
   }
   function tick(dt) {
